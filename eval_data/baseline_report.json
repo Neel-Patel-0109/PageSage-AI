@@ -1,0 +1,445 @@
+{
+  "dataset": "pagesage_phase6_retrieval_eval",
+  "encoder_mode": "real_qwen3_embedding_0.6b_float32",
+  "corpus_docs": 4,
+  "corpus_chunks": 16,
+  "k": 3,
+  "candidate_k": 20,
+  "rrf_k": 60,
+  "indexing_ms": 88735.5,
+  "model_load_ms": 66894,
+  "ram_rss_mb": {
+    "before": 33.6,
+    "after_index": 2819.3,
+    "peak": 2819.3
+  },
+  "summary": {
+    "dense": {
+      "evaluated_count": 26,
+      "skipped_no_ground_truth": 2,
+      "precision_at_k": 0.3974,
+      "recall_at_k": 0.9808,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9937,
+      "hit_rate_at_k": 1.0,
+      "avg_latency_ms": 1518.95,
+      "p95_latency_ms": 3131.52
+    },
+    "bm25": {
+      "evaluated_count": 26,
+      "skipped_no_ground_truth": 2,
+      "precision_at_k": 0.3846,
+      "recall_at_k": 0.9615,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9708,
+      "hit_rate_at_k": 1.0,
+      "avg_latency_ms": 0.86,
+      "p95_latency_ms": 1.22
+    },
+    "hybrid": {
+      "evaluated_count": 26,
+      "skipped_no_ground_truth": 2,
+      "precision_at_k": 0.4103,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.9851,
+      "hit_rate_at_k": 1.0,
+      "avg_latency_ms": 1520.04,
+      "p95_latency_ms": 3132.72
+    }
+  },
+  "per_query": [
+    {
+      "query_id": "RQ001",
+      "category": "factual",
+      "query": "When was Python 3.11 released and what speed improvement does it offer?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0001",
+        "doc_sql_eval_chunk_0004",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ002",
+      "category": "factual",
+      "query": "What is database normalization?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0001",
+        "doc_sql_eval_chunk_0002",
+        "doc_ml_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ003",
+      "category": "exact_keyword",
+      "query": "ACID Atomicity Consistency Isolation Durability",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0002",
+        "doc_sql_eval_chunk_0001",
+        "doc_py_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ004",
+      "category": "exact_keyword",
+      "query": "B-tree index INSERT UPDATE",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0003",
+        "doc_sql_eval_chunk_0001",
+        "doc_sql_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ005",
+      "category": "technical",
+      "query": "What is the difference between HTTP 401 and HTTP 403?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0003",
+        "doc_py_eval_chunk_0004",
+        "doc_ml_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ006",
+      "category": "technical",
+      "query": "How do parameterized queries in Python sqlite3 protect an application?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0004",
+        "doc_py_eval_chunk_0001",
+        "doc_sql_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ007",
+      "category": "technical",
+      "query": "What is the harmonic mean of precision and recall?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0002",
+        "doc_py_eval_chunk_0004",
+        "doc_sql_eval_chunk_0001"
+      ]
+    },
+    {
+      "query_id": "RQ008",
+      "category": "numbers_dates",
+      "query": "What is the payment deadline date and GST percentage for compliance processing?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0002",
+        "doc_hr_eval_chunk_0004",
+        "doc_hr_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ009",
+      "category": "numbers_dates",
+      "query": "What timeout duration triggers HTTP 504?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0004",
+        "doc_py_eval_chunk_0003",
+        "doc_hr_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ010",
+      "category": "identifiers_codes",
+      "query": "What fee is listed under reference REF-12345?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0002",
+        "doc_py_eval_chunk_0004",
+        "doc_hr_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ011",
+      "category": "identifiers_codes",
+      "query": "Which error code corresponds to ERR-503?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0004",
+        "doc_py_eval_chunk_0001",
+        "doc_hr_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ012",
+      "category": "identifiers_codes",
+      "query": "What does legacy memo MEM-2023-07 say about IT leave?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0003",
+        "doc_hr_eval_chunk_0001",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ013",
+      "category": "paraphrased",
+      "query": "How does a computer program learn to predict answers from tagged training examples?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0001",
+        "doc_ml_eval_chunk_0003",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ014",
+      "category": "paraphrased",
+      "query": "Which software design mechanism lets a derived class reuse logic from its base class?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0002",
+        "doc_ml_eval_chunk_0004",
+        "doc_ml_eval_chunk_0001"
+      ]
+    },
+    {
+      "query_id": "RQ015",
+      "category": "conceptual",
+      "query": "How can you stop a machine learning model from memorizing noise instead of generalizing?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 0.7098,
+      "hybrid_ndcg": 0.7098,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0001",
+        "doc_ml_eval_chunk_0003",
+        "doc_ml_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ016",
+      "category": "conceptual",
+      "query": "Why might creating too many database indexes cause a trade-off?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0003",
+        "doc_sql_eval_chunk_0001",
+        "doc_ml_eval_chunk_0002"
+      ]
+    },
+    {
+      "query_id": "RQ017",
+      "category": "conceptual",
+      "query": "What is the difference between supervised and unsupervised learning?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0001",
+        "doc_ml_eval_chunk_0004",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ018",
+      "category": "multi_chunk",
+      "query": "Summarize supervised learning and the metrics used to evaluate classifiers.",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0001",
+        "doc_ml_eval_chunk_0002",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ019",
+      "category": "multi_chunk",
+      "query": "Do the HR policy documents show any conflicting annual leave numbers for IT?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0001",
+        "doc_hr_eval_chunk_0003",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ020",
+      "category": "multi_pdf",
+      "query": "How do Python and SQLite work together while keeping queries secure?",
+      "has_ground_truth": true,
+      "dense_ndcg": 0.9173,
+      "bm25_ndcg": 0.9173,
+      "hybrid_ndcg": 0.9828,
+      "hybrid_top_k": [
+        "doc_sql_eval_chunk_0004",
+        "doc_sql_eval_chunk_0002",
+        "doc_py_eval_chunk_0001"
+      ]
+    },
+    {
+      "query_id": "RQ021",
+      "category": "multi_pdf",
+      "query": "Compare Python error handling codes and the annual learning stipend mentioning Python.",
+      "has_ground_truth": true,
+      "dense_ndcg": 0.9197,
+      "bm25_ndcg": 0.6131,
+      "hybrid_ndcg": 0.9197,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0004",
+        "doc_py_eval_chunk_0001",
+        "doc_py_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ022",
+      "category": "filtered_single_pdf",
+      "query": "What is the annual training stipend amount?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0004",
+        "doc_hr_eval_chunk_0001",
+        "doc_hr_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ023",
+      "category": "filtered_single_pdf",
+      "query": "What does HTTP 404 mean?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_py_eval_chunk_0003",
+        "doc_py_eval_chunk_0004",
+        "doc_py_eval_chunk_0001"
+      ]
+    },
+    {
+      "query_id": "RQ024",
+      "category": "table",
+      "query": "How many employees and annual leave days does the HR department have?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0001",
+        "doc_hr_eval_chunk_0003",
+        "doc_hr_eval_chunk_0004"
+      ]
+    },
+    {
+      "query_id": "RQ025",
+      "category": "table",
+      "query": "Compare Finance and Operations employee counts and leave allowances.",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0001",
+        "doc_hr_eval_chunk_0003",
+        "doc_sql_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ026",
+      "category": "distractor_terminology",
+      "query": "What does genetic inheritance in DNA explain about fruit flies?",
+      "has_ground_truth": true,
+      "dense_ndcg": 1.0,
+      "bm25_ndcg": 1.0,
+      "hybrid_ndcg": 1.0,
+      "hybrid_top_k": [
+        "doc_ml_eval_chunk_0004",
+        "doc_py_eval_chunk_0002",
+        "doc_py_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ027",
+      "category": "absent",
+      "query": "What was the company's total net profit in fiscal year 2099?",
+      "has_ground_truth": false,
+      "dense_ndcg": null,
+      "bm25_ndcg": null,
+      "hybrid_ndcg": null,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0003",
+        "doc_py_eval_chunk_0001",
+        "doc_py_eval_chunk_0003"
+      ]
+    },
+    {
+      "query_id": "RQ028",
+      "category": "absent",
+      "query": "Who won the 1930 FIFA World Cup?",
+      "has_ground_truth": false,
+      "dense_ndcg": null,
+      "bm25_ndcg": null,
+      "hybrid_ndcg": null,
+      "hybrid_top_k": [
+        "doc_hr_eval_chunk_0003",
+        "doc_py_eval_chunk_0004",
+        "doc_ml_eval_chunk_0002"
+      ]
+    }
+  ]
+}

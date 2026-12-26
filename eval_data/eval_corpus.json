@@ -1,0 +1,119 @@
+{
+  "name": "pagesage_retrieval_eval_corpus",
+  "version": "1.0",
+  "description": "Isolated 4-PDF fixture corpus (16 pages -> 16 deterministic chunks via app/services/chunker.py) used strictly for reproducible Phase 6 retrieval evaluation. Never touches data/ uploads.",
+  "documents": [
+    {
+      "document_id": "doc_py_eval",
+      "original_filename": "Python_Core_Notes.pdf",
+      "subject": "python",
+      "total_pages": 4,
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Python 3.11 Overview\n\nPython 3.11 is a high-level programming language released in October 2022. It introduces significant CPython startup and runtime speedups (10% to 60% faster on average benchmarks) plus fine-grained error locations in tracebacks."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Object-Oriented Programming\n\nInheritance allows a child class (subclass) to reuse attributes and methods defined on a parent class (superclass). Polymorphism lets different classes implement the same method name with specialized behavior, while encapsulation hides internal state."
+        },
+        {
+          "page_number": 3,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# HTTP Status Codes in Web APIs\n\nIn REST APIs, HTTP 401 (Unauthorized) means the client has not provided valid authentication credentials. HTTP 403 (Forbidden) means the server understood the credentials but refuses access because the user lacks permission. HTTP 404 (Not Found) indicates the requested resource does not exist."
+        },
+        {
+          "page_number": 4,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# FastAPI Error Handling Notes\n\nService overload or missing local dependencies return HTTP 503 (Service Unavailable), logged internally under code ERR-503. Gateway timeouts return HTTP 504 after the configured timeout of 120 seconds."
+        }
+      ]
+    },
+    {
+      "document_id": "doc_ml_eval",
+      "original_filename": "Machine_Learning_Handbook.pdf",
+      "subject": "ml",
+      "total_pages": 4,
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Supervised vs Unsupervised Learning\n\nSupervised learning trains a predictive model from labelled input-output pairs so it can map unseen inputs to targets such as categories or numeric values. Unsupervised learning discovers hidden patterns or clusters inside unlabelled data without predefined answers."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Classification Evaluation Metrics\n\nPrecision measures how many predicted positives are actually positive. Recall measures how many real positives were found. The F1 score is the harmonic mean of precision and recall, useful when classes are imbalanced."
+        },
+        {
+          "page_number": 3,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Regularization and Overfitting\n\nOverfitting happens when a model memorizes training noise and generalizes poorly to unseen test data. Techniques such as L2 regularization, dropout, and cross-validation help reduce variance and improve generalization."
+        },
+        {
+          "page_number": 4,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Biological Inheritance Analogy (Distractor)\n\nBiologists study genetic inheritance in fruit flies and flowering plants to explain how traits pass between generations via DNA. This chapter is unrelated to software classes or object-oriented programming."
+        }
+      ]
+    },
+    {
+      "document_id": "doc_sql_eval",
+      "original_filename": "SQL_DBMS_Guide.pdf",
+      "subject": "databases",
+      "total_pages": 4,
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Database Normalization\n\nNormalization is the process of organizing relational database tables to reduce data redundancy and prevent update anomalies while improving data integrity. Common normal forms include 1NF, 2NF, and 3NF."
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# ACID Transaction Properties\n\nSQL transactions guarantee ACID properties: Atomicity (all-or-nothing execution), Consistency (database rules remain valid), Isolation (concurrent transactions do not corrupt each other), and Durability (committed changes survive crashes)."
+        },
+        {
+          "page_number": 3,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# SQL Indexing and Query Performance\n\nA B-tree index speeds up equality and range lookups on large SQL tables without scanning every row. However, too many indexes slow down INSERT and UPDATE operations because each index must be maintained."
+        },
+        {
+          "page_number": 4,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Connecting Python Applications to SQLite\n\nPython includes the built-in sqlite3 module for local embedded relational storage. Using parameterized queries prevents SQL injection and keeps data access safe when storing application metadata."
+        }
+      ]
+    },
+    {
+      "document_id": "doc_hr_eval",
+      "original_filename": "Employee_Policy_2025.pdf",
+      "subject": "policy",
+      "total_pages": 4,
+      "pages": [
+        {
+          "page_number": 1,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Annual Leave Allowance Table\n\nEffective 2025-01-01, standard department annual leave allowances are summarized below:\n\n| Department | Employees | Annual Leave |\n|---|---:|---:|\n| IT | 25 | 18 days |\n| HR | 10 | 20 days |\n| Finance | 15 | 15 days |\n| Operations | 30 | 16 days |"
+        },
+        {
+          "page_number": 2,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Expense Reference & Fee Schedule\n\nDocument reference REF-12345 records a mandatory compliance processing fee of ₹540 plus 18% GST, payable on or before 2025-03-31. Late submissions incur an additional fee of ₹120."
+        },
+        {
+          "page_number": 3,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Legacy Leave Addendum (Conflict Notice)\n\nUnder legacy memo MEM-2023-07, IT employees previously received 14 annual leave days before the 2025 revision. Confirm whether the 2025 policy table or legacy memo applies to grandfathered contracts."
+        },
+        {
+          "page_number": 4,
+          "extraction_method": "pymupdf",
+          "cleaned_content": "# Python Training Budget (Distractor)\n\nThe HR department approves a ₹15,000 annual learning stipend for external courses including Python programming, cloud architecture, and technical writing. This stipend policy does not cover database software licenses or SQL server hosting."
+        }
+      ]
+    }
+  ]
+}

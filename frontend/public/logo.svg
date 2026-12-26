@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="PageSage AI Logo">
+  <defs>
+    <linearGradient id="psGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F6DF5"/>
+      <stop offset="55%" stop-color="#7C5CFA"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#psGrad)"/>
+  <path d="M18 19.5C18 17.567 19.567 16 21.5 16H31C32.657 16 34 17.343 34 19V47.5C34 45.843 32.657 44.5 31 44.5H21.5C19.567 44.5 18 42.933 18 41V19.5Z" fill="rgba(255,255,255,0.92)"/>
+  <path d="M46 19.5C46 17.567 44.433 16 42.5 16H34V47.5C34 45.843 35.343 44.5 37 44.5H42.5C44.433 44.5 46 42.933 46 41V19.5Z" fill="rgba(255,255,255,0.72)"/>
+  <path d="M45 13L46.7 17.3L51 19L46.7 20.7L45 25L43.3 20.7L39 19L43.3 17.3L45 13Z" fill="#ECFEFF"/>
+</svg>

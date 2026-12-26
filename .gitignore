@@ -1,0 +1,40 @@
+# PageSage AI - Git Ignore Rules
+# Keep virtual environments, runtime data, uploaded PDFs, databases,
+# extracted images, caches, logs, secrets, and future model weights out of Git.
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables & secrets
+.env
+.env.local
+
+# Runtime data (uploaded PDFs, processed JSON, extracted images, temp files, SQLite DB)
+data/
+
+# Future local AI models & vector DB caches (Phase 3+)
+models/
+chroma_db/
+*.gguf
+*.safetensors
+*.bin
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Frontend Node dependencies & build output (Phase 7 React + Vite)
+frontend/node_modules/
+frontend/dist/

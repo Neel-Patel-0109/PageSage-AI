@@ -1,0 +1,267 @@
+{
+  "name": "pagesage_phase6_retrieval_eval",
+  "version": "1.0",
+  "corpus_file": "eval_corpus.json",
+  "description": "28 manually reviewed retrieval evaluation queries across 13 query categories with graded relevance (0=not relevant, 1=partial, 2=relevant, 3=highly relevant). Chunk IDs are verified against app/services/chunker.py.",
+  "queries": [
+    {
+      "query_id": "RQ001",
+      "category": "factual",
+      "query": "When was Python 3.11 released and what speed improvement does it offer?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ002",
+      "category": "factual",
+      "query": "What is database normalization?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ003",
+      "category": "exact_keyword",
+      "query": "ACID Atomicity Consistency Isolation Durability",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0002", "page_number": 2, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ004",
+      "category": "exact_keyword",
+      "query": "B-tree index INSERT UPDATE",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0003", "page_number": 3, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ005",
+      "category": "technical",
+      "query": "What is the difference between HTTP 401 and HTTP 403?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0003", "page_number": 3, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ006",
+      "category": "technical",
+      "query": "How do parameterized queries in Python sqlite3 protect an application?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0004", "page_number": 4, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ007",
+      "category": "technical",
+      "query": "What is the harmonic mean of precision and recall?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0002", "page_number": 2, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ008",
+      "category": "numbers_dates",
+      "query": "What is the payment deadline date and GST percentage for compliance processing?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0002", "page_number": 2, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ009",
+      "category": "numbers_dates",
+      "query": "What timeout duration triggers HTTP 504?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0004", "page_number": 4, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ010",
+      "category": "identifiers_codes",
+      "query": "What fee is listed under reference REF-12345?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0002", "page_number": 2, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ011",
+      "category": "identifiers_codes",
+      "query": "Which error code corresponds to ERR-503?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0004", "page_number": 4, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ012",
+      "category": "identifiers_codes",
+      "query": "What does legacy memo MEM-2023-07 say about IT leave?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0003", "page_number": 3, "relevance": 3},
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0001", "page_number": 1, "relevance": 1}
+      ]
+    },
+    {
+      "query_id": "RQ013",
+      "category": "paraphrased",
+      "query": "How does a computer program learn to predict answers from tagged training examples?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ014",
+      "category": "paraphrased",
+      "query": "Which software design mechanism lets a derived class reuse logic from its base class?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0002", "page_number": 2, "relevance": 3},
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0004", "page_number": 4, "relevance": 0}
+      ]
+    },
+    {
+      "query_id": "RQ015",
+      "category": "conceptual",
+      "query": "How can you stop a machine learning model from memorizing noise instead of generalizing?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0003", "page_number": 3, "relevance": 3},
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0001", "page_number": 1, "relevance": 1}
+      ]
+    },
+    {
+      "query_id": "RQ016",
+      "category": "conceptual",
+      "query": "Why might creating too many database indexes cause a trade-off?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0003", "page_number": 3, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ017",
+      "category": "conceptual",
+      "query": "What is the difference between supervised and unsupervised learning?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ018",
+      "category": "multi_chunk",
+      "query": "Summarize supervised learning and the metrics used to evaluate classifiers.",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0001", "page_number": 1, "relevance": 3},
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0002", "page_number": 2, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ019",
+      "category": "multi_chunk",
+      "query": "Do the HR policy documents show any conflicting annual leave numbers for IT?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0001", "page_number": 1, "relevance": 3},
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0003", "page_number": 3, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ020",
+      "category": "multi_pdf",
+      "query": "How do Python and SQLite work together while keeping queries secure?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_sql_eval", "chunk_id": "doc_sql_eval_chunk_0004", "page_number": 4, "relevance": 3},
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0001", "page_number": 1, "relevance": 1}
+      ]
+    },
+    {
+      "query_id": "RQ021",
+      "category": "multi_pdf",
+      "query": "Compare Python error handling codes and the annual learning stipend mentioning Python.",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0004", "page_number": 4, "relevance": 3},
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0004", "page_number": 4, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ022",
+      "category": "filtered_single_pdf",
+      "query": "What is the annual training stipend amount?",
+      "document_filter": ["doc_hr_eval"],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0004", "page_number": 4, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ023",
+      "category": "filtered_single_pdf",
+      "query": "What does HTTP 404 mean?",
+      "document_filter": ["doc_py_eval"],
+      "relevant_chunks": [
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0003", "page_number": 3, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ024",
+      "category": "table",
+      "query": "How many employees and annual leave days does the HR department have?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ025",
+      "category": "table",
+      "query": "Compare Finance and Operations employee counts and leave allowances.",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_hr_eval", "chunk_id": "doc_hr_eval_chunk_0001", "page_number": 1, "relevance": 3}
+      ]
+    },
+    {
+      "query_id": "RQ026",
+      "category": "distractor_terminology",
+      "query": "What does genetic inheritance in DNA explain about fruit flies?",
+      "document_filter": [],
+      "relevant_chunks": [
+        {"document_id": "doc_ml_eval", "chunk_id": "doc_ml_eval_chunk_0004", "page_number": 4, "relevance": 3},
+        {"document_id": "doc_py_eval", "chunk_id": "doc_py_eval_chunk_0002", "page_number": 2, "relevance": 0}
+      ],
+      "notes": "Tests distinguishing biological inheritance from OOP class inheritance."
+    },
+    {
+      "query_id": "RQ027",
+      "category": "absent",
+      "query": "What was the company's total net profit in fiscal year 2099?",
+      "document_filter": [],
+      "relevant_chunks": [],
+      "notes": "Unanswerable — must be excluded from macro averages (has_ground_truth=False)."
+    },
+    {
+      "query_id": "RQ028",
+      "category": "absent",
+      "query": "Who won the 1930 FIFA World Cup?",
+      "document_filter": [],
+      "relevant_chunks": [],
+      "notes": "Unanswerable — must be excluded from macro averages (has_ground_truth=False)."
+    }
+  ]
+}

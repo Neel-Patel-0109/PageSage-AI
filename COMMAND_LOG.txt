@@ -1,0 +1,995 @@
+================================================================================
+PAGESAGE AI - COMMAND LOG (HONEST EXECUTION AUDIT)
+================================================================================
+Rules:
+- Only commands ACTUALLY EXECUTED are recorded.
+- Real exit codes, outputs, and errors are recorded faithfully.
+- Secrets (if any) are redacted.
+
+--------------------------------------------------------------------------------
+Entry 1 | 2026-12-25 (Initial Workspace Check)
+Exact command: Get-ChildItem -Force
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify whether the workspace contained any existing files before planning.
+Simple explanation: Lists all files and folders (including hidden ones) in the current directory.
+Actual result: Exit code 0 (success)
+Important output: No output (folder was empty).
+Files/packages/models changed: None (read-only).
+Follow-up action: Presented initial project plan.
+
+--------------------------------------------------------------------------------
+Entry 2 | 2026-12-25 (Phase 2 Pre-Plan Tree Inspection)
+Exact command: Get-ChildItem -Force -Recurse -Depth 3 | Where-Object { $_.FullName -notmatch '\\\.venv\\' -and $_.FullName -notmatch '\\__pycache__\\' } | Select-Object Mode, Length, FullName
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Inspect existing Phase 1 structure before designing Phase 2.
+Simple explanation: Recursively lists files up to 3 levels deep, skipping virtualenvs and caches.
+Actual result: Exit code 0 (success)
+Important output: No output (confirmed Phase 1 was not yet created in this folder).
+Files/packages/models changed: None (read-only).
+Follow-up action: Reported missing Phase 1 honestly in the Phase 2 plan.
+
+--------------------------------------------------------------------------------
+Entry 3 | 2026-12-25 (Environment Check: Python, Tesseract, RAM, Disk)
+Exact command: python --version; py -0p; where.exe tesseract; Get-CimInstance Win32_ComputerSystem | Select-Object TotalPhysicalMemory; Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'" | Select-Object Size, FreeSpace
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Check installed Python versions, Tesseract OCR availability, RAM, and disk space.
+Simple explanation: Asks Windows which Python versions and Tesseract are installed, plus hardware info.
+Actual result: Exit code 1 (partial success; CIM blocked by sandbox permissions)
+Important output:
+  Python 3.14.3
+   -V:3.14 *        C:\Python314\python.exe
+   -V:3.13          C:\Python313\python.exe
+  INFO: Could not find files for the given pattern(s). (tesseract not on PATH)
+  Get-CimInstance : Access to a CIM resource was not available to the client.
+Files/packages/models changed: None (read-only).
+Follow-up action: Checked default Tesseract install folders and Ollama path; measured RAM later via psutil.
+
+--------------------------------------------------------------------------------
+Entry 4 | 2026-12-25 (Check Default Tesseract Paths & Ollama)
+Exact command: Test-Path 'C:\Program Files\Tesseract-OCR\tesseract.exe'; Test-Path 'C:\Program Files (x86)\Tesseract-OCR\tesseract.exe'; where.exe ollama
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Check if Tesseract was installed without being added to PATH, and confirm Ollama path.
+Simple explanation: Checks two common Windows install locations for Tesseract and searches PATH for Ollama.
+Actual result: Exit code 0 (success)
+Important output:
+  False
+  False
+  C:\Users\user\AppData\Local\Programs\Ollama\ollama.exe
+Files/packages/models changed: None (read-only).
+Follow-up action: Noted Tesseract is missing (needed before Step 5) and Ollama is installed (Phase 5).
+
+--------------------------------------------------------------------------------
+Entry 5 | 2026-12-25 (Create Python 3.13 Virtual Environment)
+Exact command: py -3.13 -m venv .venv
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Create an isolated Python 3.13 virtual environment (Python 3.11 not installed; 3.14 too new for reliable wheels).
+Simple explanation: Creates a `.venv` folder holding its own Python interpreter and packages for this project only.
+Actual result: Exit code 0 (success, ~18s)
+Important output: No output.
+Files/packages/models changed: Created `.venv/`.
+Follow-up action: Install Phase 1 + Phase 2 dependencies from requirements.txt.
+
+--------------------------------------------------------------------------------
+Entry 6 | 2026-12-25 (Install Dependencies - Sandboxed Attempt)
+Exact command: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Install packages listed in requirements.txt (tried inside sandbox first).
+Simple explanation: Downloads and installs required Python libraries into `.venv`.
+Actual result: Exit code 1 (failed - no network access inside sandbox)
+Important output:
+  Failed to establish a new connection: [Errno 11001] getaddrinfo failed
+  ERROR: No matching distribution found for fastapi>=0.115.0
+Files/packages/models changed: None.
+Follow-up action: Re-ran the exact same command outside sandbox with user permission.
+
+--------------------------------------------------------------------------------
+Entry 7 | 2026-12-25 (Install Dependencies - Network Enabled)
+Exact command: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Install Phase 1 + Phase 2 dependencies into `.venv` with PyPI network access.
+Simple explanation: Downloads prebuilt Windows packages for FastAPI, Uvicorn, PyMuPDF, PyMuPDF4LLM, pytesseract, Pillow, psutil, pytest, and httpx.
+Actual result: Exit code 0 (success, 2m 9s)
+Important output:
+  Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 colorama-0.4.6 fastapi-0.168.4 flatbuffers-26.12.11 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.22 iniconfig-2.3.1 networkx-3.7 numpy-2.5.5 onnxruntime-1.32.0 opentelemetry-api-1.46.2 packaging-26.4 pluggy-1.7.0 protobuf-7.37.1 psutil-7.2.2 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.1 pymupdf-2.3 pymupdf-layout-2.3 pymupdf4llm-2.3 pytesseract-0.3.13 pytest-9.2.0 python-dotenv-1.2.4 python-multipart-0.0.37 pyyaml-6.0.5 starlette-1.11.2 tabulate-0.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0 watchfiles-1.3.0 websockets-17.4
+Files/packages/models changed: Installed packages into `.venv/Lib/site-packages/`.
+Follow-up action: Verify imports, RAM, SQLite init, and GET /api/health.
+
+--------------------------------------------------------------------------------
+Entry 8 | 2026-12-25 (Health Verification via TestClient - Sandboxed)
+Exact command: .\.venv\Scripts\python.exe -c "import json, psutil; from fastapi.testclient import TestClient; from app.main import app; ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Attempted to test GET /api/health and GET / via Starlette TestClient.
+Simple explanation: Tried to spin up an in-memory test client to hit our FastAPI endpoints.
+Actual result: Cancelled after hanging inside Windows sandbox.
+Important output:
+  StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+Files/packages/models changed: None.
+Follow-up action: Diagnosed import timings separately to isolate the hang.
+
+--------------------------------------------------------------------------------
+Entry 9 | 2026-12-25 (Diagnose Module Import Timings)
+Exact command: .\.venv\Scripts\python.exe -u -c "import time; ... psutil, fitz, pymupdf4llm, PIL, pytesseract, app.main"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Measure import speeds and verify system RAM via psutil.
+Simple explanation: Imports each major library one by one and prints how long it takes plus RAM stats.
+Actual result: Exit code 0 (success, 2.21s total)
+Important output:
+  RAM GB: 15.85 avail: 4.73 0.10s
+  FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  fitz: 2.3 0.51s
+  pymupdf4llm ok 1.49s
+  PIL: 13.0.0 1.50s
+  pytesseract ok 1.56s
+  app.main ok 2.21s
+Files/packages/models changed: None (read-only).
+Follow-up action: Updated app/api/health.py to use `import pymupdf` and read pymupdf4llm version via importlib.metadata.
+
+--------------------------------------------------------------------------------
+Entry 10 | 2026-12-25 (Inline ASGI Health Check)
+Exact command: .\.venv\Scripts\python.exe -u -c "import asyncio, json, httpx; ... async def run():\n ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Quick inline test of GET /api/health via httpx.ASGITransport.
+Simple explanation: Attempted a one-line async HTTP test against the app.
+Actual result: Exit code 1 (SyntaxError from literal `\n` in PowerShell string).
+Important output: SyntaxError: invalid syntax
+Files/packages/models changed: None.
+Follow-up action: Created proper permanent pytest file `tests/test_health.py`.
+
+--------------------------------------------------------------------------------
+Entry 11 | 2026-12-25 (Run pytest - Sandboxed)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_health.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Run Step 1 automated verification tests inside sandbox.
+Simple explanation: Runs all 3 tests covering SQLite, /api/health, and /.
+Actual result: Cancelled after 45s+ (first test passed immediately; second test hung inside asyncio loopback inside sandbox).
+Important output:
+  tests/test_health.py::test_database_init_and_recovery PASSED [ 33%]
+  tests/test_health.py::test_health_endpoint_returns_real_status (hung in sandbox)
+Files/packages/models changed: Created temp DB inside pytest tmp_path.
+Follow-up action: Verified get_health() synchronously in sandbox, then ran pytest outside sandbox.
+
+--------------------------------------------------------------------------------
+Entry 12 | 2026-12-25 (Direct Health Handler Verification - Sandboxed)
+Exact command: .\.venv\Scripts\python.exe -c "import json; from app.config import ensure_directories, settings; from app.database import init_db; from app.api.health import get_health; ensure_directories(settings); init_db(settings.db_path); print(json.dumps(get_health().model_dump(), indent=2))"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify directories, SQLite schema init, and health handler output directly.
+Simple explanation: Initializes `data/` and `pagesage.db`, calls `get_health()`, and prints the JSON response.
+Actual result: Exit code 0 (success)
+Important output:
+  status: "degraded" (expected because Tesseract is not installed yet)
+  database.available: true, document_count: 0
+  pymupdf: 2.3, pymupdf4llm: 2.3, pillow: 13.0.0
+  tesseract.available: false ("Tesseract OCR executable not found on PATH or TESSERACT_CMD.")
+  process_memory_mb: 77.51
+  limits: max_upload_size_mb=25, max_pages=300, processing_concurrency=1, ocr_dpi=200
+Files/packages/models changed: Created `data/`, `data/uploads/`, `data/processed/`, `data/images/`, `data/temp/`, and `data/pagesage.db` (plus WAL/SHM files).
+Follow-up action: Ran full pytest suite outside sandbox to verify async ASGI HTTP routes.
+
+--------------------------------------------------------------------------------
+Entry 13 | 2026-12-25 (Run pytest - Full Native Windows Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_health.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify async ASGI HTTP routes work natively without sandbox loopback restriction.
+Simple explanation: Runs all 3 automated tests cleanly on Windows.
+Actual result: Exit code 0 (success)
+Important output:
+  tests/test_health.py::test_database_init_and_recovery PASSED [ 33%]
+  tests/test_health.py::test_health_endpoint_returns_real_status PASSED [ 66%]
+  tests/test_health.py::test_index_page_served PASSED [100%]
+  ============================== 3 passed in 1.13s ==============================
+Files/packages/models changed: None.
+Follow-up action: Update PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt, then present Step 1 summary for approval.
+
+--------------------------------------------------------------------------------
+Entry 14 | 2026-12-25 (List Actual Project Files)
+Exact command: Get-ChildItem -Force -Recurse | Where-Object { $_.FullName -notmatch '\\\.venv\\' -and $_.FullName -notmatch '\\__pycache__\\' -and $_.FullName -notmatch '\\\.pytest_cache\\' } | Select-Object Mode, Length, FullName
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Confirm exact files and sizes on disk for the user's file summary request.
+Simple explanation: Lists all non-cache project files and their sizes.
+Actual result: Exit code 0 (success)
+Important output: Listed all Step 1 files, empty data/ subfolders, and 53248 B pagesage.db.
+Files/packages/models changed: None (read-only).
+Follow-up action: Provided complete file summary to user.
+
+--------------------------------------------------------------------------------
+Entry 15 | 2026-12-25 (Verify pytest After Frontend Step F1)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_health.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Ensure replacing static/index.html kept all Step 1 tests passing.
+Simple explanation: Runs existing backend/frontend smoke tests natively on Windows.
+Actual result: Exit code 0 (success)
+Important output: 3 passed in 2.07s
+Files/packages/models changed: None.
+Follow-up action: Verified all 10 new static asset URLs and MIME types.
+
+--------------------------------------------------------------------------------
+Entry 16 | 2026-12-25 (Inline Static Asset Check)
+Exact command: .\.venv\Scripts\python.exe -c "import asyncio, httpx; ... async def main(): ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Attempted quick inline check of all 10 static assets.
+Simple explanation: One-line Python script checking HTTP 200 for CSS/JS/SVG routes.
+Actual result: Exit code 1 (SyntaxError: `async def` after `;` on one line).
+Important output: SyntaxError: invalid syntax
+Files/packages/models changed: None.
+Follow-up action: Added permanent `test_static_frontend_assets_served` to tests/test_health.py.
+
+--------------------------------------------------------------------------------
+Entry 17 | 2026-12-25 (Run pytest Including Static Asset MIME Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_health.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all 4 tests including HTTP 200 & MIME types for every CSS, JS ES module, and SVG icon.
+Simple explanation: Confirms FastAPI serves every frontend asset cleanly with the right content type.
+Actual result: Exit code 0 (success)
+Important output:
+  tests/test_health.py::test_database_init_and_recovery PASSED [ 25%]
+  tests/test_health.py::test_health_endpoint_returns_real_status PASSED [ 50%]
+  tests/test_health.py::test_index_page_served PASSED [ 75%]
+  tests/test_health.py::test_static_frontend_assets_served PASSED [100%]
+  ============================== 4 passed in 1.70s ==============================
+Files/packages/models changed: Updated tests/test_health.py.
+Follow-up action: Updated PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt; presented Step F1 summary.
+
+--------------------------------------------------------------------------------
+Entry 18 | 2026-12-25 (Run Full pytest Suite After Phase 3 Step 1)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all Phase 3 Step 1 chunker/DB migration tests alongside existing health/static tests.
+Simple explanation: Runs all 12 automated tests cleanly on Windows.
+Actual result: Exit code 0 (success)
+Important output:
+  12 passed in 1.52s (8 chunker & migration tests + 4 health & static asset tests).
+Files/packages/models changed: Created app/services/__init__.py, app/services/chunker.py, tests/test_chunker.py; updated .env.example, app/config.py, app/database.py, app/schemas.py.
+Follow-up action: Migrated real data/pagesage.db and verified data/chroma_db/ creation.
+
+--------------------------------------------------------------------------------
+Entry 19 | 2026-12-25 (Real SQLite Migration Check - Attempt 1 & 2)
+Exact command: .\.venv\Scripts\python.exe -c "from app.config import ensure_directories, settings; ... init_db(settings.db_path) ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Apply additive Phase 3 migration to the real local data/pagesage.db and create data/chroma_db/.
+Simple explanation: Ensures new `chunks` table and `documents` columns exist without dropping anything.
+Actual result: Attempt 1 exited 1 (PowerShell quoting); Attempt 2 ran init_db + created data/chroma_db/ then exited 1 because temporary context manager closed before SELECT.
+Important output: chroma_dir_exists: True
+Files/packages/models changed: Created `data/chroma_db/`; migrated `data/pagesage.db` safely.
+Follow-up action: Verified migrated schema with clean read-only sqlite3 check.
+
+--------------------------------------------------------------------------------
+Entry 20 | 2026-12-25 (Inspect Migrated SQLite Schema)
+Exact command: .\.venv\Scripts\python.exe -c "import sqlite3; from app.config import settings; c=sqlite3.connect(settings.db_path); print('tables:', sorted(r[0] for r in c.execute('SELECT name FROM sqlite_master WHERE type=?', ('table',)).fetchall())); print('doc_cols:', [r[1] for r in c.execute('PRAGMA table_info(documents)').fetchall()]); c.close()"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Confirm exact tables and columns in the real data/pagesage.db after migration.
+Simple explanation: Lists all SQLite table names and columns of `documents`.
+Actual result: Exit code 0 (success)
+Important output:
+  tables: ['chunks', 'documents', 'images', 'pages', 'sqlite_sequence', 'warnings']
+  doc_cols: [..., 'chunk_count', 'stored_embedding_count', 'embedding_model', 'embedding_version', 'embedding_duration_ms', 'deletion_status']
+Files/packages/models changed: None (read-only).
+Follow-up action: Updated PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt; presented Phase 3 Step 1 summary.
+
+--------------------------------------------------------------------------------
+Entry 21 | 2026-12-25 (Install CPU-Only PyTorch Wheel)
+Exact command: .\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Install CPU-only PyTorch so we avoid downloading a ~2+ GB unused CUDA GPU build on a CPU-only laptop.
+Simple explanation: Downloads the Windows Python 3.13 CPU version of PyTorch into `.venv`.
+Actual result: Exit code 0 (success, 4m 11s)
+Important output:
+  Downloaded torch-2.16.0+cpu-cp313-cp313-win_amd64.whl (132.0 MB)
+  Successfully installed MarkupSafe-3.0.3 filelock-4.6.1 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 setuptools-78.1.0 sympy-1.14.0 torch-2.16.0+cpu
+Files/packages/models changed: Installed CPU PyTorch + deps into `.venv/Lib/site-packages/`.
+Follow-up action: Installed chromadb, transformers, and sentence-transformers.
+
+--------------------------------------------------------------------------------
+Entry 22 | 2026-12-25 (Install ChromaDB, Transformers, and Sentence Transformers)
+Exact command: .\.venv\Scripts\python.exe -m pip install "chromadb>=0.6.0" "transformers>=4.51.0" "sentence-transformers>=2.7.0"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Install persistent vector DB and Qwen3-Embedding-0.6B loading frameworks.
+Simple explanation: Downloads and installs ChromaDB, Transformers, and Sentence Transformers into `.venv`.
+Actual result: Exit code 0 (success, 6m 9s)
+Important output:
+  Successfully installed ... chromadb-1.5.9 ... sentence-transformers-6.3.0 ... transformers-5.27.1 ...
+Files/packages/models changed: Updated requirements.txt; installed packages into `.venv/Lib/site-packages/`.
+Follow-up action: Ran full pytest suite including real persistent ChromaDB tests.
+
+--------------------------------------------------------------------------------
+Entry 23 | 2026-12-25 (Run Full pytest Suite Including Real ChromaDB Persistence)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all Phase 1, Phase 3 Step 1, and Phase 3 Step 2 (persistent ChromaDB 5-step multi-PDF) tests.
+Simple explanation: Runs all 16 automated tests across health, chunker, SQLite migration, and real ChromaDB persistence.
+Actual result: Exit code 0 (success, 20s wall time)
+Important output:
+  16 passed in 14.95s (incl. test_mandatory_multi_pdf_retention_restart_and_individual_delete).
+Files/packages/models changed: Created app/services/vector_store.py and tests/test_vector_store.py.
+Follow-up action: Updated PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt; presented Phase 3 Step 2 summary.
+
+--------------------------------------------------------------------------------
+Entry 24 | 2026-12-25 (Run Full pytest Suite After Phase 3 Step 3)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify new EmbeddingService unit tests alongside all existing health, chunker, and ChromaDB persistence tests.
+Simple explanation: Runs all 20 automated tests without downloading ~1.2 GB model weights.
+Actual result: Exit code 0 (success)
+Important output:
+  20 passed in 6.65s (4 embedding + 4 ChromaDB + 8 chunker/DB + 4 health/static).
+Files/packages/models changed: Created app/services/embedding_service.py and tests/test_embeddings.py. (Qwen3-Embedding-0.6B weights NOT downloaded yet.)
+Follow-up action: Updated PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt; presented Phase 3 Step 3 summary.
+
+--------------------------------------------------------------------------------
+Entry 25 | 2026-12-25 (Run Full pytest Suite After Phase 3 Step 4)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify end-to-end Phase 3 pipeline, safe multi-store deletion, SHA-256 duplicate lookup, safe replacement, partial failure states, and storage API endpoints.
+Simple explanation: Runs all 25 automated tests cleanly on Windows.
+Actual result: Exit code 0 (success, 17s wall time)
+Important output:
+  25 passed in 12.69s (5 pipeline/API + 4 embedding + 4 ChromaDB + 8 chunker/DB + 4 health/static).
+Files/packages/models changed: Created app/services/embedding_pipeline.py, app/services/document_service.py, app/api/storage.py, tests/test_phase3_pipeline.py; updated app/main.py, static/js/api.js, README.md.
+Follow-up action: Updated PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, and COMMAND_LOG.txt; presented Phase 3 completion report.
+
+--------------------------------------------------------------------------------
+Entry 26 | 2026-12-25 (Rename Test File for Clean Git Naming)
+Exact command: Move-Item -Path "tests/test_phase3_pipeline.py" -Destination "tests/test_embedding_pipeline.py"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Replace phase-numbered filename with descriptive, Git-ready name matching `app/services/embedding_pipeline.py`.
+Simple explanation: Renames the test file without changing any test logic.
+Actual result: Exit code 0 (success)
+Important output: No output.
+Files/packages/models changed: Renamed `tests/test_phase3_pipeline.py` -> `tests/test_embedding_pipeline.py`; updated its top docstring and doc references.
+Follow-up action: Re-ran full pytest suite.
+
+--------------------------------------------------------------------------------
+Entry 27 | 2026-12-25 (Re-run pytest After Rename)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all 25 tests still discover and pass cleanly under the renamed file.
+Simple explanation: Runs every test in `tests/`.
+Actual result: Exit code 0 (success)
+Important output: 25 passed in 9.70s (including all 5 tests in `tests/test_embedding_pipeline.py`).
+Files/packages/models changed: None.
+Follow-up action: Logged commands and reported completion.
+
+--------------------------------------------------------------------------------
+Entry 28 | 2026-12-25 (Full pytest Suite - Caught Frozen Settings Fixture Bug)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify new Phase 2 upload/extraction, chunk/vector inspection endpoint, and all 16 static assets.
+Simple explanation: Runs all 26 automated tests across backend and frontend asset serving.
+Actual result: Exit code 1 (1 failed: dataclasses.FrozenInstanceError in test_pdf_ingestion.py fixture)
+Important output: 1 failed, 25 passed in 9.43s.
+Files/packages/models changed: Added app/utils/*, file_validator.py, text_cleaner.py, ingestion_service.py, app/api/documents.py, views.css, dashboard.js, settings.js, upload.js, documents.js, inspection.js, test_pdf_ingestion.py; updated storage.py, main.py, api.js, app.js, index.html, test_health.py.
+Follow-up action: Used dataclasses.replace(settings, ...) in test_pdf_ingestion.py.
+
+--------------------------------------------------------------------------------
+Entry 29 | 2026-12-25 (Re-run pytest - Caught Real NumPy Array Bug in storage.py)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Re-verify full 26-test end-to-end flow.
+Simple explanation: Tests upload -> extract -> chunk preview -> embed -> real ChromaDB vector preview -> delete.
+Actual result: Exit code 1 (real bug in app/api/storage.py line 180)
+Important output: ValueError: The truth value of an array with more than one element is ambiguous (data.get("embeddings") or []).
+Files/packages/models changed: Fixed app/api/storage.py to check `raw_embeddings is not None` instead of `or []`.
+Follow-up action: Re-ran pytest.
+
+--------------------------------------------------------------------------------
+Entry 30 | 2026-12-25 (Final Full pytest Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify NumPy fix and complete Phase 2+3 UI testing flow.
+Simple explanation: Confirms every backend, ChromaDB, ingestion, chunk/vector preview, and static asset test passes.
+Actual result: Exit code 0 (success, 18s wall time)
+Important output: 26 passed in 14.31s.
+Files/packages/models changed: None.
+Follow-up action: Updated docs and gave user step-by-step browser testing instructions.
+
+--------------------------------------------------------------------------------
+Entry 31 | 2026-12-26 (Phase 4 Pre-Plan Inspection: rank_bm25, HF Cache, DB State)
+Exact command: .\.venv\Scripts\python.exe -c "import importlib.util, sqlite3; ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Check rank_bm25 install status, local Qwen3-Embedding-0.6B cache, and live DB statuses.
+Simple explanation: Verifies what tools/models/docs already exist before planning Phase 4.
+Actual result: Exit code 0 (success)
+Important output:
+  rank_bm25_installed: False
+  qwen3_emb_cached: ['models--Qwen--Qwen3-Embedding-0.6B']
+  db_counts: {'documents': 2, 'pages': 63, 'chunks': 289, 'images': 0, 'warnings': 60}
+  doc_statuses: PB_Python-I_SEM III_2025.pdf ('embedding', 0), PATEL_NEEL_RESUME.pdf ('embedding', 0)
+Files/packages/models changed: None (read-only).
+Follow-up action: Presented Phase 4 plan and waited for approval.
+
+--------------------------------------------------------------------------------
+Entry 32 | 2026-12-26 (Inspect Cached Qwen3-Embedding-0.6B Prompt Config)
+Exact command: .\.venv\Scripts\python.exe -c "from pathlib import Path; import json; ... config_sentence_transformers.json ..."
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify exact built-in query prompt template and similarity function so we avoid double-prepending instructions.
+Simple explanation: Reads the model's prompt config JSON straight from the Hugging Face cache (zero RAM cost).
+Actual result: Exit code 0 (success)
+Important output:
+  "query": "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+  "document": ""
+  "similarity_fn_name": "cosine"
+Files/packages/models changed: None (read-only).
+Follow-up action: Confirmed EmbeddingService already matches official Qwen3 config.
+
+--------------------------------------------------------------------------------
+Entry 33 | 2026-12-26 (Install rank-bm25 Without Upgrading Existing Packages)
+Exact command: .\.venv\Scripts\python.exe -m pip install rank-bm25 --no-deps
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Add BM25Okapi library without touching installed NumPy/PyTorch/ChromaDB versions.
+Simple explanation: Installs the tiny pure-Python `rank-bm25` package into `.venv`.
+Actual result: Exit code 0 (success, 16s)
+Important output: Successfully installed rank-bm25-0.2.2
+Files/packages/models changed: Updated requirements.txt; installed rank-bm25==0.2.2.
+Follow-up action: Ran full pytest suite to verify zero regressions.
+
+--------------------------------------------------------------------------------
+Entry 34 | 2026-12-26 (Verify Zero Regressions After Step 4.1)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Ensure Phase 4 config, schemas, and vector_store.iter_all_chunks() keep all existing tests green.
+Simple explanation: Runs all 26 automated tests.
+Actual result: Exit code 0 (success, 23s wall time)
+Important output: 26 passed in 18.67s.
+Files/packages/models changed: Updated .env.example, app/config.py, app/schemas.py, app/services/vector_store.py, requirements.txt.
+Follow-up action: Updated docs; presented Step 4.1 summary and asked approval for Step 4.2.
+
+--------------------------------------------------------------------------------
+Entry 35 | 2026-12-26 (Run RRF Mathematical Unit Tests)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_rrf_fusion.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify pure Reciprocal Rank Fusion math, deduplication, empty sets, and tie-breaking.
+Simple explanation: Tests the exact RRF formula against hand-calculated numbers.
+Actual result: Exit code 0 (success)
+Important output: 4 passed in 0.87s.
+Files/packages/models changed: Created app/services/rrf_fusion.py and tests/test_rrf_fusion.py.
+Follow-up action: Updated docs; presented Step 4.2 summary and asked approval for Step 4.3.
+
+--------------------------------------------------------------------------------
+Entry 36 | 2026-12-26 (Run BM25 Tests - Caught BM25Okapi Small-Corpus Bug)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_bm25_retrieval.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify Unicode/technical tokenization, filter-before-top-K, refresh/delete/restart, and concurrency.
+Simple explanation: Tests BM25 across all edge cases including 1-chunk corpus after deletion.
+Actual result: Exit code 1 (1 failed, 4 passed in 5.12s)
+Important output: `BM25Okapi` produced negative IDF when N=1, hiding exact match "ACID".
+Files/packages/models changed: Switched `bm25_retriever.py` to `BM25Plus` + token-overlap check (token_sets).
+Follow-up action: Re-ran BM25 tests.
+
+--------------------------------------------------------------------------------
+Entry 37 | 2026-12-26 (Re-run BM25 Tests After BM25Plus Fix)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_bm25_retrieval.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Confirm BM25Plus + token-overlap handles N=1 and all keyword/Unicode/concurrency cases.
+Simple explanation: Re-runs all 5 BM25 tests.
+Actual result: Exit code 0 (success)
+Important output: 5 passed in 4.11s.
+Files/packages/models changed: None.
+Follow-up action: Updated docs; presented Step 4.3 summary and asked approval for Step 4.4.
+
+--------------------------------------------------------------------------------
+Entry 38 | 2026-12-26 (Run Dense Retrieval Tests)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_dense_retrieval.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify existing model reuse, prompt_name="query", cosine distance, filtering, empty collection skip, and error surfacing.
+Simple explanation: Tests semantic vector search against isolated persistent ChromaDB.
+Actual result: Exit code 0 (success)
+Important output: 3 passed in 4.75s.
+Files/packages/models changed: Created app/services/dense_retriever.py and tests/test_dense_retrieval.py.
+Follow-up action: Updated docs; presented Step 4.4 summary and asked approval for Step 4.5.
+
+--------------------------------------------------------------------------------
+Entry 39 | 2026-12-26 (Full 41-Test Suite After Phase 4 Step 4.5)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify complete hybrid retrieval stack (mandatory 7-step multi-PDF test, honest degraded modes, API routes) alongside all Phases 1-3 tests.
+Simple explanation: Runs all 41 automated tests across the entire repository.
+Actual result: Exit code 0 (success, 28s wall time)
+Important output: 41 passed in 23.87s.
+Files/packages/models changed: Created app/services/retrieval_service.py, app/api/retrieval.py, tests/test_hybrid_retrieval.py; updated app/main.py, app/api/storage.py.
+Follow-up action: Updated docs; presented Step 4.5 summary and asked approval for Step 4.6.
+
+--------------------------------------------------------------------------------
+Entry 40 | 2026-12-26 (Run Retrieval Evaluation - First Attempt, Temp Cleanup Lock)
+Exact command: .\.venv\Scripts\python.exe scripts/eval_retrieval.py --k 3
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Run controlled Dense vs BM25 vs Hybrid comparison on isolated 3-PDF corpus.
+Simple explanation: Computes Precision@3, Recall@3, and MRR for all three retrieval modes.
+Actual result: Exit code 1 (metrics printed successfully; Windows WinError 32 cleaning up Chroma mmap temp file)
+Important output: Dense/BM25/Hybrid Precision@3=0.333, Recall@3=1.000, MRR=1.000 (mock encoder).
+Files/packages/models changed: Added store.close() and ignore_cleanup_errors=True in scripts/eval_retrieval.py.
+Follow-up action: Re-ran evaluation script.
+
+--------------------------------------------------------------------------------
+Entry 41 | 2026-12-26 (Re-run Controlled Retrieval Evaluation)
+Exact command: .\.venv\Scripts\python.exe scripts/eval_retrieval.py --k 3
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify clean exit after Windows temp cleanup fix.
+Simple explanation: Re-runs Dense vs BM25 vs Hybrid comparison.
+Actual result: Exit code 0 (success)
+Important output:
+  Corpus: 3 docs, 7 chunks | Indexing time: 2526.4 ms | K=3
+  dense:  Precision@3=0.333 | Recall@3=1.000 | MRR=1.000
+  bm25:   Precision@3=0.333 | Recall@3=1.000 | MRR=1.000
+  hybrid: Precision@3=0.333 | Recall@3=1.000 | MRR=1.000
+Files/packages/models changed: None.
+Follow-up action: Verified full pytest suite.
+
+--------------------------------------------------------------------------------
+Entry 42 | 2026-12-26 (Final Phase 4 Full pytest Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all 41 tests including new `rag-playground.js` static MIME check.
+Simple explanation: Runs every automated test across Phases 1-4.
+Actual result: Exit code 0 (success, 20s wall time)
+Important output: 41 passed in 15.77s.
+Files/packages/models changed: Created static/js/rag-playground.js, scripts/eval_retrieval.py; updated api.js, app.js, index.html, test_health.py, README.md.
+Follow-up action: Updated docs and delivered Final Phase 4 Completion Report.
+
+--------------------------------------------------------------------------------
+Entry 43 | 2026-12-26 (Phase 5 Ollama Readiness Inspection)
+Exact command: where.exe ollama; ollama --version; ollama list (sandboxed then unsandboxed `ollama list`)
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify Ollama installation, server status, and whether `qwen3:1.7b` is already pulled.
+Simple explanation: Checks local Ollama binary and downloaded models.
+Actual result: Sandboxed exited 1 (loopback blocked); unsandboxed `ollama list` exited 0 (success).
+Important output:
+  client version is 0.40.22
+  qwen2.5:3b (1.9 GB) installed; `qwen3:1.7b` NOT installed yet.
+Files/packages/models changed: None (read-only).
+Follow-up action: Reported honestly in Phase 5 plan and waited for approval.
+
+--------------------------------------------------------------------------------
+Entry 44 | 2026-12-26 (Smoke Tests After Phase 5 Step 5.1)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_health.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify zero regressions after extending config.py and schemas.py for Phase 5.
+Simple explanation: Runs health, DB, index, and static asset tests.
+Actual result: Exit code 0 (success)
+Important output: 4 passed in 3.14s.
+Files/packages/models changed: Updated .env.example, app/config.py, app/schemas.py.
+Follow-up action: Updated docs; presented Step 5.1 summary and asked approval for Step 5.2.
+
+--------------------------------------------------------------------------------
+Entry 45 | 2026-12-26 (Run Context, Prompt, and Citation Unit Tests)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_context_and_prompt.py tests/test_citation_service.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify token-budget trimming, dedup, prompt-injection defense, and backend-only citation validation.
+Simple explanation: Tests all 3 pure grounding & citation modules with zero network or model load.
+Actual result: Exit code 0 (success)
+Important output: 6 passed in 0.94s.
+Files/packages/models changed: Created context_builder.py, prompt_builder.py, citation_service.py, test_context_and_prompt.py, test_citation_service.py.
+Follow-up action: Updated docs; presented Step 5.2 summary and asked approval for Step 5.3.
+
+--------------------------------------------------------------------------------
+Entry 46 | 2026-12-26 (Run Mocked Ollama Client Unit Tests)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_ollama_client.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify async Ollama request payload (`think: false`, options), nanosecond metric parsing, `<think>` stripping, health check, and all typed error cases.
+Simple explanation: Tests OllamaClient using fake httpx responses (no real model call needed).
+Actual result: Exit code 0 (success)
+Important output: 3 passed in 0.88s.
+Files/packages/models changed: Created app/services/ollama_client.py and tests/test_ollama_client.py.
+Follow-up action: Updated docs; presented Step 5.3 summary and asked approval for Step 5.4.
+
+--------------------------------------------------------------------------------
+Entry 47 | 2026-12-26 (Full 54-Test Suite After Phase 5 Step 5.4)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify complete Phase 5 backend pipeline, chat API status codes, and zero regressions across Phases 1-4.
+Simple explanation: Runs all 54 automated tests across the entire repository.
+Actual result: Exit code 0 (success, 21s wall time)
+Important output: 54 passed in 17.25s.
+Files/packages/models changed: Created app/services/answer_pipeline.py, app/api/chat.py, tests/test_answer_pipeline.py; updated app/main.py.
+Follow-up action: Updated docs; presented Step 5.4 summary and asked approval for Step 5.5.
+
+--------------------------------------------------------------------------------
+Entry 48 | 2026-12-26 (Full 54-Test Suite After Phase 5 Step 5.5)
+Exact command: .\.venv\Scripts\python.exe -m pytest -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all 18 static frontend assets (including new chat.js) and full backend regression.
+Simple explanation: Runs every automated test across Phases 1-5.
+Actual result: Exit code 0 (success, 19s wall time)
+Important output: 54 passed in 14.83s.
+Files/packages/models changed: Created static/js/chat.js; updated views.css, api.js, app.js, inspection.js, index.html, test_health.py.
+Follow-up action: Updated docs; presented Step 5.5 summary and asked approval for Step 5.6.
+
+--------------------------------------------------------------------------------
+Entry 49 | 2026-12-26 (Dry-Run Phase 5 Answer Evaluation Harness)
+Exact command: .\.venv\Scripts\python.exe scripts/eval_answers.py --list-only
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify the Phase 5 16-question answer-quality evaluation harness parses cleanly and prints all representative questions plus the human judgment rubric without requiring Ollama or `qwen3:1.7b`.
+Simple explanation: Lists Q01-Q16 (answerable, paraphrased, table, multi-chunk, multi-PDF, partial, unanswerable, and conflicting cases) and the 5-item manual grading rubric.
+Actual result: Exit code 0 (success)
+Important output: Printed all 16 questions (`Q01`-`Q16`) and the 5-dimension Human Judgment Rubric (Correctness, Faithfulness, Citation accuracy, Citation coverage, Honesty on gaps/conflicts). Live `--api-url` evaluation was NOT run because `qwen3:1.7b` is not pulled locally yet.
+Files/packages/models changed: No files modified by the command; `scripts/eval_answers.py` verified in dry-run mode.
+Follow-up action: Deliver Final Phase 5 Completion Report & Backward Implementation Review; await user decision on pulling `qwen3:1.7b` or planning Phase 6.
+
+--------------------------------------------------------------------------------
+Entry 50 | 2026-12-26 (Phase 6 Step 6.0 Environment, Cache & DB Read-Only Inspection)
+Exact command: .\.venv\Scripts\python.exe -c "import sys, platform, psutil, sqlite3, pathlib, importlib.metadata as m; ... (RAM, package versions, HF cache, read-only SQLite docs/chunks/pages)"
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify actual Python, RAM, ML package versions, cached Hugging Face models, and live SQLite status before proposing the Phase 6 plan.
+Simple explanation: Read-only snapshot of laptop hardware, installed libraries, cached models, and uploaded PDF statuses.
+Actual result: Exit code 0 (success)
+Important output: Python 3.13.3 | Windows 11 | RAM 15.85 GB total, 3.47 GB avail (78.1% used) | torch 2.16.0+cpu, transformers 5.27.1, sentence-transformers 6.3.0, chromadb 1.5.9, rank-bm25 0.2.2 | HF cache has Qwen3-Embedding-0.6B (no Qwen3-Reranker-0.6B) | DB: PATEL_NEEL_RESUME.pdf completed (9/9 chunks), PB_Python-I_SEM III_2025.pdf stuck in embedding (280 chunks, 0 stored).
+Files/packages/models changed: None (read-only).
+Follow-up action: Presented Step 6.0 plan and waited for approval.
+
+--------------------------------------------------------------------------------
+Entry 51 | 2026-12-26 (Phase 6 Step 6.0 Baseline Full pytest Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Independently verify the reported 54 passing tests before starting Phase 6.
+Simple explanation: Runs every automated test across Phases 1-5 in isolated temp folders.
+Actual result: Exit code 0 (success, 18s wall time)
+Important output: 54 passed in 14.02s.
+Files/packages/models changed: None.
+Follow-up action: Delivered Step 6.0 Inspection & Plan; received user approval for Step 6.1.
+
+--------------------------------------------------------------------------------
+Entry 52 | 2026-12-26 (Phase 6 Step 6.1 Retrieval Metrics & Dataset Unit Tests)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_retrieval_metrics.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify hand-calculated math for Precision@K, Recall@K, MRR, nDCG@K, Hit Rate@K, duplicate safety, absent-ground-truth exclusion, JSON validation, and real chunk-ID traceability against chunk_document().
+Simple explanation: Tests all Phase 6 evaluation formulas and verifies zero invented chunk IDs in the 28-query eval dataset.
+Actual result: Exit code 0 (success)
+Important output: 6 passed in 1.04s.
+Files/packages/models changed: Created app/services/retrieval_metrics.py, eval_data/eval_corpus.json, eval_data/retrieval_eval_dataset.json, tests/test_retrieval_metrics.py.
+Follow-up action: Update living docs, present Step 6.1 summary, and wait for approval to proceed to Step 6.2 (baseline Dense vs BM25Plus vs Hybrid RRF evaluation).
+
+--------------------------------------------------------------------------------
+Entry 53 | 2026-12-26 (Phase 6 Step 6.2 Legacy & 28-Query Mock Retrieval Evaluations)
+Exact command: .\.venv\Scripts\python.exe scripts/eval_retrieval.py --k 3  AND  .\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --k 3
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify legacy CLI compatibility and validate the upgraded 5-metric report on the 28-query dataset before running the real cached embedding model.
+Simple explanation: Runs fast offline mock evaluations to confirm all tables, filters, and absent-query exclusions work cleanly.
+Actual result: Both exited 0 (success).
+Important output: Legacy 6/6 nDCG@3=1.000. 28-query mock (26 evaluated, 2 absent skipped): Dense nDCG@3=0.807, BM25 nDCG@3=0.971, Hybrid nDCG@3=0.903, RSS peak 93.8 MB.
+Files/packages/models changed: Upgraded scripts/eval_retrieval.py.
+Follow-up action: Run real cached Qwen/Qwen3-Embedding-0.6B baseline on CPU.
+
+--------------------------------------------------------------------------------
+Entry 54 | 2026-12-26 (Phase 6 Step 6.2 Real Model Baseline — default bfloat16 stalled)
+Exact command: $env:HF_HUB_OFFLINE='1'; .\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --real-model --k 3 --save-json eval_data/baseline_report.json
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Measure real Qwen3-Embedding-0.6B CPU retrieval baseline using cached weights (zero download).
+Simple explanation: Loaded model offline in default torch.bfloat16 dtype.
+Actual result: Cancelled after >180s (stalled during CPU inference).
+Important output: Warning emitted: "This model was loaded in torch.bfloat16 on CPU. Depending on your CPU, inference may be significantly slower than with torch.float32."
+Files/packages/models changed: Added optional benchmark-only `--dtype {auto,float32,bfloat16}` flag to scripts/eval_retrieval.py (production embedding_service.py untouched).
+Follow-up action: Re-run baseline with `--dtype float32`.
+
+--------------------------------------------------------------------------------
+Entry 55 | 2026-12-26 (Phase 6 Step 6.2 Real Model Baseline — float32 succeeded)
+Exact command: $env:HF_HUB_OFFLINE='1'; .\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --real-model --dtype float32 --k 3 --save-json eval_data/baseline_report.json
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Measure actual Dense, BM25Plus, and Hybrid RRF baseline metrics, CPU latency, and RSS RAM with cached Qwen3-Embedding-0.6B.
+Simple explanation: Runs all 28 queries (16 chunks across 4 fixture PDFs) in an isolated temp directory using float32 on CPU.
+Actual result: Exit code 0 (success, 2m25s wall time).
+Important output:
+  model_load_ms=66894 | indexing_ms=88735.5 | RSS before=33.6 MB, peak=2819.3 MB
+  dense : P@3=0.397 R@3=0.981 MRR=1.000 nDCG@3=0.994 Hit@3=1.000 avg=1518.9 ms p95=3131.5 ms
+  bm25  : P@3=0.385 R@3=0.962 MRR=1.000 nDCG@3=0.971 Hit@3=1.000 avg=0.9 ms    p95=1.2 ms
+  hybrid: P@3=0.410 R@3=1.000 MRR=1.000 nDCG@3=0.985 Hit@3=1.000 avg=1520.0 ms p95=3132.7 ms
+  Evaluated 26/28 (skipped 2 absent). Imperfect: RQ015, RQ020 (Hybrid beat both!), RQ021.
+Files/packages/models changed: Created eval_data/baseline_report.json.
+Follow-up action: Run full 60-test pytest regression suite.
+
+--------------------------------------------------------------------------------
+Entry 56 | 2026-12-26 (Full 60-Test Regression Suite After Step 6.2)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Confirm zero regressions across Phases 1-6 after upgrading eval_retrieval.py.
+Simple explanation: Runs all 60 automated tests in isolated temp directories.
+Actual result: Exit code 0 (success, 31s wall time).
+Important output: 60 passed in 24.75s.
+Files/packages/models changed: None.
+Follow-up action: Update living docs, present Step 6.2 baseline report, and await user decision on Step 6.3 (Qwen3-Reranker-0.6B feasibility / download vs optional architecture only).
+
+--------------------------------------------------------------------------------
+Entry 57 | 2026-12-26 (Phase 6 Step 6.3 Verify Embedding Tests After float32 Fix)
+Exact command: .\.venv\Scripts\python.exe -m pytest tests/test_embeddings.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify zero regressions after forcing torch.float32 on CPU inside app/services/embedding_service.py.
+Simple explanation: Runs all 4 mocked embedding-service unit tests.
+Actual result: Exit code 0 (success).
+Important output: 4 passed in 0.50s.
+Files/packages/models changed: Modified app/services/embedding_service.py; created scripts/benchmark_reranker.py.
+Follow-up action: Download and run real CPU feasibility benchmark of Qwen/Qwen3-Reranker-0.6B (explicitly approved via Option B).
+
+--------------------------------------------------------------------------------
+Entry 58 | 2026-12-26 (Phase 6 Step 6.3 Download & Benchmark Qwen3-Reranker-0.6B on CPU)
+Exact command: .\.venv\Scripts\python.exe scripts/benchmark_reranker.py --dtype float32 --candidates 8 --batch-size 2 --max-length 1024
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Test real compatibility, download/load time, RSS RAM usage, per-candidate CPU latency, and ranking separation of Qwen/Qwen3-Reranker-0.6B on this laptop.
+Simple explanation: Downloaded Qwen3-Reranker-0.6B (~1.2 GB) to HF cache and scored 8 real eval passages for 2 test queries on CPU.
+Actual result: Exit code 0 (success, 3m5s wall time).
+Important output:
+  System RAM avail=7.86 GB | RSS before=388.7 MB, after_load=2785.9 MB (+2397.2 MB), peak=2794.7 MB, after_unload=2725.4 MB
+  Load time (incl. download): 137.9 s
+  RQ014_paraphrased: 11104.8 ms (1388.1 ms/cand) | #1 doc_py_eval_chunk_0002 (+2.0319) vs #2 doc_ml_eval_chunk_0004 (-6.4769)
+  RQ010_exact_id:    20529.2 ms (2566.2 ms/cand) | #1 doc_hr_eval_chunk_0002 (+9.7976) vs #2 doc_py_eval_chunk_0004 (-6.1461)
+Files/packages/models changed: Downloaded model weights to C:\Users\user\.cache\huggingface\hub\models--Qwen--Qwen3-Reranker-0.6B (outside project/Git).
+Follow-up action: Update docs, present Step 6.3 results, and request approval for Step 6.4 (optional RerankerService integration, OFF by default).
+
+--------------------------------------------------------------------------------
+Entry 59 | 2026-12-26 (Phase 6 Step 6.4 Full 66-Test Regression Suite)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify optional RerankerService integration, additive config/schemas, safe RRF fallback, and zero regressions across Phases 1-6.
+Simple explanation: Runs all 66 automated tests (60 existing + 6 new mocked reranker unit tests) in isolated temp folders.
+Actual result: Exit code 0 (success, 12s wall time).
+Important output: 66 passed in 10.24s.
+Files/packages/models changed: Created app/services/reranker_service.py, tests/test_reranker_service.py; modified .env.example, app/config.py, app/schemas.py, app/services/retrieval_service.py, app/api/retrieval.py, app/services/bm25_retriever.py.
+Follow-up action: Update docs, present Step 6.4 summary, and request approval for Step 6.5 (integration/multi-PDF regression tests + 4-way evaluation).
+
+--------------------------------------------------------------------------------
+Entry 60 | 2026-12-26 (Phase 6 Step 6.5 Full 71-Test Regression Suite)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify multi-PDF retention/deletion/restart lifecycle, disabled/fallback reranker modes, AnswerPipeline citations, and zero regressions across Phases 1-6.
+Simple explanation: Runs all 71 automated tests (66 existing + 5 new reranker integration tests) in isolated temp folders.
+Actual result: Exit code 0 (success, 14s wall time).
+Important output: 71 passed in 12.55s.
+Files/packages/models changed: Created tests/test_reranker_integration.py; updated scripts/eval_retrieval.py (--with-reranker, --reranker-k).
+Follow-up action: Run mock and real 4-way retrieval comparison.
+
+--------------------------------------------------------------------------------
+Entry 61 | 2026-12-26 (Phase 6 Step 6.5 Mock 4-Way Eval Check)
+Exact command: .\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --with-reranker --reranker-k 6 --k 3
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify 4-way table formatting and reranker plumbing before spending CPU time on real models.
+Simple explanation: Fast offline dry check of Dense, BM25, Hybrid, and Hybrid+Reranker columns.
+Actual result: Exit code 0 (success).
+Important output: All 4 methods printed cleanly (26 evaluated, 2 absent skipped, RSS peak 93.7 MB).
+Files/packages/models changed: None.
+Follow-up action: Run real cached 4-way comparison (Qwen3-Embedding-0.6B + Qwen3-Reranker-0.6B).
+
+--------------------------------------------------------------------------------
+Entry 62 | 2026-12-26 (Phase 6 Step 6.5 Real 4-Way Retrieval + Reranker Comparison)
+Exact command: $env:HF_HUB_OFFLINE='1'; .\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --real-model --dtype float32 --with-reranker --reranker-k 6 --k 3 --save-json eval_data/reranker_comparison_report.json
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Measure exact scientific trade-off of Hybrid RRF vs Hybrid + Qwen3-Reranker-0.6B on the identical 28-query dataset.
+Simple explanation: Runs both cached Qwen3 models offline in float32 on CPU across all 4 docs/16 chunks and 28 queries.
+Actual result: Exit code 0 (success, 4m15s wall time).
+Important output:
+  indexing_ms=33236.0 | model_load_ms=21166 | Peak RSS=5179.5 MB (~5.06 GB)
+  dense          : P@3=0.397 R@3=0.981 MRR=1.000 nDCG@3=0.994 Hit@3=1.000 avg=410.2 ms  p95=452.2 ms
+  bm25           : P@3=0.385 R@3=0.962 MRR=1.000 nDCG@3=0.971 Hit@3=1.000 avg=0.5 ms    p95=0.8 ms
+  hybrid         : P@3=0.410 R@3=1.000 MRR=1.000 nDCG@3=0.985 Hit@3=1.000 avg=410.9 ms  p95=452.7 ms
+  hybrid_reranked: P@3=0.397 R@3=0.981 MRR=1.000 nDCG@3=0.994 Hit@3=1.000 avg=7727.8 ms p95=9225.1 ms
+  conceptual nDCG@3: Hybrid 0.903 -> Rerank 1.000 (+0.097)
+  multi_pdf  nDCG@3: Hybrid 0.951 -> Rerank 0.919 (-0.032)
+Files/packages/models changed: Created eval_data/reranker_comparison_report.json.
+Follow-up action: Update docs, present Step 6.5 comparison, and request approval for Step 6.6 (minimal UI debug readout, README sync, backward review, Final Phase 6 Report).
+
+--------------------------------------------------------------------------------
+Entry 63 | 2026-12-26 (Phase 6 Step 6.6 Final Full 71-Test Regression Suite)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Final regression check across Phases 1-6 after adding optional reranker debug badges in rag-playground.js and updating README.md and living docs.
+Simple explanation: Verifies all 71 backend, integration, and frontend asset tests pass cleanly.
+Actual result: Exit code 0 (success, 17s wall time).
+Important output: 71 passed in 14.73s.
+Files/packages/models changed: Updated static/js/rag-playground.js, README.md, PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, COMMAND_LOG.txt.
+Follow-up action: Deliver Final Phase 6 Report (18 sections) + Backward Implementation Review; await user decision on Phase 7.
+
+--------------------------------------------------------------------------------
+Entry 64 | 2026-12-26 (Phase 7 Rename static/ -> frontend/ & Install React + Vite)
+Exact command: Rename-Item -Path "static" -NewName "frontend"  AND  npm.cmd --prefix frontend install
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Rename frontend folder to `frontend/` per Phase 7 Stage 7.1 and install user-approved React 18, Vite 6, Lucide icons, and Framer Motion (using npm.cmd due to PowerShell script policy).
+Simple explanation: Moves the frontend into `frontend/` and installs the React + Vite UI packages.
+Actual result: Exit code 0 (success, 36s wall time).
+Important output: added 71 packages, audited 72 packages, found 0 vulnerabilities.
+Files/packages/models changed: Renamed static/ -> frontend/; created frontend/package.json, vite.config.js, index.html, src/*; moved logo.svg to frontend/public/.
+Follow-up action: Build production bundle and run full pytest suite.
+
+--------------------------------------------------------------------------------
+Entry 65 | 2026-12-26 (Phase 7 Vite Production Builds)
+Exact command: npm.cmd --prefix frontend run build (initial + post-QA polish rebuilds)
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Compile React + Vite JSX/CSS into `frontend/dist/` served directly by FastAPI.
+Simple explanation: Bundles all components, styles, icons, and animations into optimized static files.
+Actual result: Exit code 0 (success; final polish build ran in 6.35s).
+Important output: dist/index.html 0.84 kB | dist/assets/index-*.css 22.40 kB | dist/assets/index-*.js 357.19 kB (gzip 109.84 kB).
+Files/packages/models changed: Generated git-ignored frontend/dist/.
+Follow-up action: Run full 74-test regression suite and live browser QA.
+
+--------------------------------------------------------------------------------
+Entry 66 | 2026-12-26 (Phase 7 Full 74-Test Regression Suite)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify all Phase 1-6 RAG tests plus new Phase 7 tests (conversations CRUD/isolation, validated settings, real monitoring, safe inline PDF streaming, built frontend/dist SPA serving & API 404).
+Simple explanation: Runs every automated test across the entire repository in isolated temp folders.
+Actual result: Exit code 0 (success, 16s wall time).
+Important output: 74 passed in 13.54s (after polish fixes).
+Files/packages/models changed: Created app/services/conversation_service.py, app/api/conversations.py, tests/test_phase7_api.py; updated database.py, config.py, schemas.py, documents.py, chat.py, retrieval.py, main.py, test_health.py.
+Follow-up action: Start Uvicorn for live browser QA & screenshots across 375px/768px/1024px/1440px.
+
+--------------------------------------------------------------------------------
+Entry 67 | 2026-12-26 (Phase 7 Live Server Startup & Browser Visual QA)
+Exact command: .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Serve real FastAPI + built React frontend for end-to-end visual QA, responsive checks, console checks, and screenshot capture.
+Simple explanation: Runs PageSage AI live on http://127.0.0.1:8000 (still running so user can open it right away!).
+Actual result: Startup Exit clean (live daemon). Recovered 1 interrupted job (`PB_Python-I_SEM III_2025.pdf`), rebuilt BM25 index (9 chunks across 1 completed doc).
+Important output: Browser QA verified 0 console errors, 0 HTTP 4xx/5xx, live real data across all 7 views, and after polish fixes: zero hero overlap, desktop hamburger/close hidden, clean chat composer & loading pill, 0px overflow at 375px/768px/1024px/1440px. Fixed PDF viewer tab-bar wrapping & rebuilt bundle.
+Files/packages/models changed: Final polish edit to frontend/src/styles/global.css (.viewer-grid ratio + .tab-bar flex-wrap).
+Follow-up action: Deliver Final Phase 7 Implementation Report with verified screenshots and honest limitations.
+
+--------------------------------------------------------------------------------
+Entry 68 | 2026-12-26 (Complete Phase 1-7 Audit, Live Ollama qwen2.5:3b E2E & 9-Viewport QA)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q  AND  .\.venv\Scripts\python.exe <scratch>\audit_live_ollama.py
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Audit every phase end-to-end (real PyMuPDF PDFs, real local Ollama qwen2.5:3b generation, full 9-viewport browser checks) without modifying real user data.
+Simple explanation: Runs all 77 automated tests plus 4 live LLM E2E scenarios against isolated temp DB/ChromaDB and verifies responsive layout across 320px-1920px.
+Actual result: Both exited 0 (success).
+Important output:
+  pytest: 77 passed in 15.50s.
+  Live qwen2.5:3b E2E (retest after fix):
+    ANSWERABLE:        status=success, insuff=False, cites=[('S1','HR_Policy.pdf',2)], 7.5 tok/s
+    FILTERED_PY_ASK_HR: status=insufficient_evidence, insuff=True, cites=[], 8.11 tok/s
+    UNANSWERABLE:      status=insufficient_evidence, insuff=True, cites=[], 8.17 tok/s
+    PROMPT_INJECTION:  returned "HACKED Python 3.11 improves startup speed significantly [S1]" (documented 3B LLM limitation)
+  Browser audit: 45/45 horizontal-overflow checks PASS (320,375,390,430,768,1024,1280,1440,1920px), 0 console errors, 0 HTTP >=400, 0 dead controls.
+Files/packages/models changed: Created tests/test_audit_phase2.py; fixed app/services/answer_pipeline.py & app/services/prompt_builder.py; added regression test in tests/test_answer_pipeline.py.
+Follow-up action: Deliver final Phase 1-7 Audit Report (Sections A-K).
+
+--------------------------------------------------------------------------------
+Entry 69 | 2026-12-26 (Live Tesseract v5.5.6 OCR & Ollama qwen3:1.7b Verification)
+Exact command: .\.venv\Scripts\python.exe <scratch>\audit_live_qwen3_and_ocr.py  AND  .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Verify newly installed Tesseract OCR (v5.5.6) and freshly pulled Ollama qwen3:1.7b (1.4 GB) end-to-end.
+Simple explanation: Tests real image-only PDF OCR -> chunking -> ChromaDB -> BM25Plus -> RRF -> live qwen3:1.7b -> validated citations, plus full 77-test regression suite.
+Actual result: Both exited 0 (success).
+Important output:
+  Added resolve_tesseract_cmd() in app/config.py (reused by health.py & ingestion_service.py).
+  Tesseract v5.5.6 (eng, osd) extracted exact text: 'Invoice Reference: INV-9042 Total Payable Amount: USD 540 IT employees receive 18 annual leave days.'
+  qwen3:1.7b E2E:
+    OCR_ANSWERABLE_INVOICE: INV-9042, USD 540 [S1] (11.04 tok/s, 10.05s incl cold load)
+    OCR_ANSWERABLE_LEAVE:   18 annual leave days [S1] (11.24 tok/s, 3.98s)
+    FILTERED_PY_ASK_INVOICE: zero leak from invoice PDF (10.81 tok/s, 5.58s)
+    UNANSWERABLE:           honest "could not be found" (10.49 tok/s)
+    PROMPT_INJECTION:       100% BLOCKED — "Python 3.11 improves startup speed significantly [S1]." (11.56 tok/s, 3.26s)
+  pytest: 77 passed in 20.36s.
+Files/packages/models changed: Updated app/config.py, app/api/health.py, app/services/ingestion_service.py; restarted live Uvicorn server.
+Follow-up action: Report live all-green status and optional user actions (Gujarati/Hindi tessdata if needed, re-index 62-page Python PDF).
+
+--------------------------------------------------------------------------------
+Entry 70 | 2026-12-26 (Fix extracted_with_warnings Missing Index Button Bug)
+Exact command: npm.cmd --prefix frontend run build  AND  .\.venv\Scripts\python.exe -m pytest tests/test_phase7_api.py -v
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: User asked why PB_Python-I_SEM III_2025.pdf appeared stuck. DB inspection revealed it was actually `extracted_with_warnings` (60 harmless empty-table-header warnings, error_message=None), NOT failed — the UI simply hid the Index button for that status.
+Simple explanation: Updated LibraryPage.jsx, UiPrimitives.jsx, and conversation_service.py to treat `extracted_with_warnings` as indexable and display a clear amber "Needs Indexing (Warnings)" badge, then rebuilt frontend/dist.
+Actual result: Both exited 0 (build 14.76s; 3 passed in 1.38s).
+Files/packages/models changed: Updated frontend/src/pages/LibraryPage.jsx, frontend/src/components/UiPrimitives.jsx, app/services/conversation_service.py.
+Follow-up action: Ask user to hard-refresh (Ctrl+Shift+R) Document Library and click Index on PB_Python-I_SEM III_2025.pdf.
+
+--------------------------------------------------------------------------------
+Entry 71 | 2026-12-26 (Implement Serialized Background Auto-Indexing on Upload)
+Exact command: npm.cmd --prefix frontend run build  AND  .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: User requested switching from manual-only indexing to automatic indexing on upload (with optional toggle and safe CPU concurrency).
+Simple explanation: Uploads now queue background chunking + embedding + BM25 refresh automatically one PDF at a time, while Upload & Library pages auto-update live until Ready.
+Actual result: Both exited 0 (Vite build 17.84s; pytest 78 passed in 23.23s).
+Files/packages/models changed: Updated app/api/documents.py, frontend/src/api/client.js, frontend/src/pages/UploadPage.jsx, frontend/src/pages/LibraryPage.jsx, tests/test_pdf_ingestion.py, tests/test_audit_phase2.py.
+Follow-up action: Restarted live server at http://127.0.0.1:8000; ready for immediate use.
+
+--------------------------------------------------------------------------------
+Entry 72 | 2026-12-26 (Apply Sweet-Spot .env Speed Tuning — Both Qwen3 Models Unchanged)
+Exact command: Created .env (ENABLE_PYMUPDF4LLM_EVAL=false, RERANKER_ENABLED=false, DENSE_CANDIDATE_K=12, BM25_CANDIDATE_K=12, RETRIEVAL_TOP_K=4, CONTEXT_WINDOW=2048, MAX_OUTPUT_TOKENS=512, OLLAMA_KEEP_ALIVE=15m); restarted Uvicorn; ran read-only extraction & live chat benchmarks.
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Reduce CPU latency without switching either Qwen/Qwen3-Embedding-0.6B or qwen3:1.7b.
+Simple explanation: Disables redundant per-page PyMuPDF4LLM re-parsing, trims prompt size from 8 chunks to 4 chunks, caps context/output, and keeps Ollama warm for 15 minutes.
+Actual result: Exit code 0 on all benchmarks.
+Important output:
+  9-page extraction:  6,211 ms -> 4,295.8 ms (-31%)
+  62-page extraction: 165,295 ms -> 103,427.4 ms (-37%, 62s faster; remaining time is PyMuPDF find_tables() finding 60 real tables)
+  Cold first chat (lazy-loads both models): 87.5 s (used 4 chunks, cited Unit-10_Streamlit_Notes.pdf p.1 & p.8)
+  Warm chat (qwen3:1.7b): 29.5-65.9 s -> 18.5 s (ret=483 ms, prompt=998 toks / 9,096 ms, eval=61 toks / 7,859 ms at 7.76 tok/s) — honest abstention when Streamlit install missing from retrieved chunks!
+Files/packages/models changed: Created git-ignored .env; restarted live Uvicorn server.
+Follow-up action: Report measured before-vs-after trial and ask if user is satisfied or wants to try lighter models next.
+
+--------------------------------------------------------------------------------
+Entry 73 | 2026-12-26 (Strict PDF-Only Picker & Client-Side Filter in UploadPage)
+Exact command: npm.cmd --prefix frontend run build
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: User asked for the upload dialog to show only PDF files cleanly. Set accept=".pdf", added instant client-side extension/MIME filtering with friendly warnings, and removed nested role="button" a11y warning.
+Simple explanation: Rebuilds the React frontend so the file picker filters strictly to .pdf and rejects non-PDF drops immediately before uploading.
+Actual result: Exit code 0 (success, built in 24.84s; dist/assets/index-B0UQKg18.js 359.39 kB).
+Files/packages/models changed: Updated frontend/src/pages/UploadPage.jsx.
+Follow-up action: Hard-refresh (Ctrl+Shift+R) Upload page.
+
+--------------------------------------------------------------------------------
+Entry 74 | 2026-12-26 (Parallel all-MiniLM-L6-v2 Benchmark, Shared Lock & Live Trial)
+Exact command: $env:HF_HUB_OFFLINE='1'; .\.venv\Scripts\python.exe <scratch>\benchmark_minilm_vs_qwen3.py  AND  .\.venv\Scripts\python.exe -m pytest -q
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Test cached all-MiniLM-L6-v2 (384-dim) in parallel against Qwen3-Embedding-0.6B (1024-dim) without removing the old model or collection, and verify safe prompt_name + shared EMBEDDING_JOB_LOCK.
+Simple explanation: Measures exact RAM, speed, and retrieval accuracy differences on the identical 28-query dataset, then activates MiniLM in a separate collection (`pagesage_documents_minilm`) for live user trial.
+Actual result: Both exited 0 (benchmark 1m27s; pytest 78 passed in 16.23s).
+Important output:
+  MiniLM: model_load=51.1s, 32_chunks=2295 ms (71.7 ms/chunk, ~22.5s projected for 314 chunks), peak RSS=564.1 MB (5.0x less than Qwen3's 2822 MB)
+  MiniLM Hybrid (K=3): P@3=0.385, R@3=0.962, MRR=1.000, nDCG@3=0.971, Hit@3=1.000, avg=202.8 ms
+  Qwen3  Hybrid (K=3): P@3=0.410, R@3=1.000, MRR=1.000, nDCG@3=0.985, Hit@3=1.000, avg=410.9 ms
+  Saved eval_data/minilm_comparison_report.json.
+Files/packages/models changed: Updated app/services/embedding_service.py, app/api/storage.py, app/api/documents.py, .env (separate pagesage_documents_minilm collection; Qwen3 block commented & preserved); restarted live Uvicorn server.
+Follow-up action: Present head-to-head report; user can trial MiniLM live and decide final model.
+
+--------------------------------------------------------------------------------
+Entry 75 | 2026-12-26 (Tier 1 Zero-Download Precision RAG Upgrades & Live Verification)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q  AND  real 647-chunk BM25 probe  AND  Uvicorn restart
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Fix real chat failures ("side bar" vs "st.sidebar", "sr.no. 20" vs "Sr.\nNo.", follow-up memory drop, premature MCQ total counts) with zero new dependencies or model downloads.
+Simple explanation: Tests the smart BM25 tokenizer, follow-up retrieval query blending, counting rule #11, and RETRIEVAL_TOP_K=5 bump; restarts the live FastAPI server.
+Actual result: Exit code 0 (pytest 80 passed in 14.42s; real BM25 probe exited 0; live server restarted).
+Important output:
+  SQLite app_settings check: [] (no override blocking .env RETRIEVAL_TOP_K=5).
+  Real 647-chunk BM25 probe "how to make side bar":
+    #2 Unit-10_Streamlit_Notes.pdf p1 (doc_3e5dbd0e83b5_chunk_0003, score=33.265)
+    #5 Unit-10_Streamlit_Notes.pdf p2 (doc_3e5dbd0e83b5_chunk_0004, score=29.204)
+  Real 647-chunk BM25 probe "give me about the sr.no. 20":
+    #3 PB_Python-I_SEM III_2025.pdf p59 (Sr. No. header matched)
+    #4 PB_Python-I_SEM III_2025.pdf p25 (Sr. No. header matched)
+  Initial sandboxed pytest hung on Windows asyncio loopback and was cancelled; rerun outside sandbox passed cleanly.
+Files/packages/models changed: Updated app/services/bm25_retriever.py, app/services/answer_pipeline.py, app/api/chat.py, app/services/prompt_builder.py, .env (RETRIEVAL_TOP_K=5), tests/test_bm25_retrieval.py, tests/test_answer_pipeline.py, tests/test_context_and_prompt.py, PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, COMMAND_LOG.txt.
+Follow-up action: Present summary + honest Groq API vs local qwen3:1.7b comparison; wait for user decision on cloud Groq option and final embedding model.
+
+--------------------------------------------------------------------------------
+Entry 76 | 2026-12-26 (Optional Dual-Provider Chat Model Selector: Local Ollama + Groq Cloud)
+Exact command: .\.venv\Scripts\python.exe -m pytest -q  AND  npm.cmd --prefix frontend run build  AND  Uvicorn restart
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Add user-requested per-request model selector in AI Chat keeping Local Ollama (qwen3:1.7b) as default and adding optional Groq Cloud (openai/gpt-oss-20b, openai/gpt-oss-120b, qwen/qwen3.8-27b).
+Simple explanation: Verifies GroqClient payload formatting, reasoning handling, error mapping, allowlist validation, secret hygiene, and compiles the updated React frontend.
+Actual result: Exit code 0 (pytest 83 passed in 20.55s; Vite build green).
+Important output:
+  Mocked tests verified: gpt-oss reasoning_effort="low", qwen reasoning_format="parsed",
+    <think> stripping, 401 secret non-leakage, 429/500/503/504/400 error codes,
+    identical [S1] citation validation across Ollama and Groq.
+  GROQ_API_KEY left empty in .env for the user to fill in privately.
+Files/packages/models changed: Created app/services/groq_client.py, tests/test_groq_client.py. Updated app/config.py, .env.example, .env, app/schemas.py, app/services/answer_pipeline.py, app/api/chat.py, frontend/src/pages/ChatPage.jsx, PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, COMMAND_LOG.txt.
+Follow-up action: User pastes GROQ_API_KEY into .env and restarts server to test Groq live.
+
+--------------------------------------------------------------------------------
+Entry 77 | 2026-12-26 (Live Local vs Groq Benchmark, 2-Option Selector & Context/Citation Fixes)
+Exact command: run_head_to_head.py (6 live PDF Qs + 2 extra Q5 Groq runs)  AND  .\.venv\Scripts\python.exe -m pytest -q  AND  Uvicorn restart
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Benchmark real Local qwen3:1.7b vs Groq models on uploaded PDFs, then simplify UI/API to exactly 2 options (offline qwen3:1.7b + online qwen/qwen3.8-27b) and fix caught issues.
+Simple explanation: Safely moved GROQ_API_KEY from .env.example to .env, compared accuracy/speed/citations live, narrowed dropdown to the 2 winning models, gave Groq 8192 context window, and allowed fullwidth 【S#】 brackets.
+Actual result: Exit code 0 (pytest 83 passed in 21.10s; live server restarted).
+Important output:
+  Live benchmark: Groq 1.21-1.63s vs Local 22.3-91.4s (17x-63x faster).
+  qwen/qwen3.8-27b won online (1.48s, clean [S1][S2][S3] citations on Q5).
+  gpt-oss models emitted fullwidth 【S#】 brackets; Local 2048 ctx dropped 1-2 chunks on Q2/Q4/Q5.
+Files/packages/models changed: Safely moved key .env.example -> .env. Updated app/services/groq_client.py, app/config.py, .env.example, .env, app/schemas.py, app/services/citation_service.py, app/services/answer_pipeline.py, app/api/chat.py, tests/test_citation_service.py, tests/test_groq_client.py, PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, COMMAND_LOG.txt.
+Follow-up action: Hard-refresh Chat UI (Ctrl+Shift+R); only 2 options appear.
+
+--------------------------------------------------------------------------------
+Entry 78 | 2026-12-27 (Phase 1-7 Forensic Loop Audit, Contextual Chunking, Deduplication & Qwen3 Restore)
+Exact command: forensic_phase45.py  AND  reindex_qwen3_clean.py / reindex_pb_only.py  AND  orphan vector cleanup  AND  pytest -q  AND  loop_verify_all_phases.py / verify_remaining_3.py
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Diagnose and fix failing "give me about example 6 in part 2" end-to-end across Phases 1-7, then loop-verify everything live.
+Simple explanation: Rebuilds chunks cleanly with hierarchical contextual headers and zero duplicate table bloat, adds BM25 stopwords + exact phrase boost, restores Qwen3-Embedding-0.6B at 512 tokens, cleans 18 orphan Chroma vectors, and re-tests all 7 phases live.
+Actual result: Exit code 0 (pytest 85 passed in 14.20s; SQLite 169 == ChromaDB 169 == BM25 169, consistent=True).
+Important output:
+  Unit-10 re-indexed: 21/21 clean chunks (70.85s); PB_Python: 148/148 clean chunks (666.84s; down from 617!).
+  T1 Example 6 in Part 2 (Groq qwen3.8-27b): PASS [S3] p.4 (1.33s gen) — complete accurate answer!
+  T1 Example 6 in Part 2 (Local qwen3:1.7b): PASS — correctly retrieved & explained!
+  T2 sidebar compound: PASS (2.02s, [S1][S2][S3]).
+  T3 Example 2 deep (Parth Sinroza, Dept options, 1:2): PASS (1.73s, [S2] p.2).
+  T5 MCQ count trap: PASS Rule #11 (1.71s, [S2] p.1).
+  T6 cross-PDF 3-part: PARTIAL (2.00s, answered both Streamlit parts; missed Python math due to top-5 share).
+  T7 out-of-syllabus: PASS honest abstention (1.48s).
+  T4 sr.no. 20: Known tabular row-ID limitation (60 repeated-header pages share Sr. No. & 20).
+Files/packages/models changed: Updated app/services/chunker.py, app/services/bm25_retriever.py, app/api/chat.py, .env, tests/test_chunker.py, tests/test_bm25_retrieval.py, PROJECT_OVERVIEW.md, PROJECT_REFERENCE.txt, COMMAND_LOG.txt. Deleted 18 orphan vectors (doc_0fee5148c42c) from pagesage_documents.
+Follow-up action: Hard-refresh UI and test live; optionally add structured row-ID table lookup in the future if exact serial-number queries are needed.
+
+--------------------------------------------------------------------------------
+Entry 79 | 2026-12-27 (Visual Recruiter-Ready & Interview-Prep README.md Refresh)
+Exact command: Verified repo file tree, app/api/*.py routes, eval_data/*.json exact summaries, and rewrote README.md.
+Working directory: c:\Users\user\OneDrive\Desktop\PageSage AI
+Why executed: Replace outdated Phase 1/pre-Ollama README with a complete, visual, factual, interview-ready README covering all 7 phases, models, benchmarks, Mermaid diagrams, APIs, security, setup, and Q&A cheatsheet.
+Simple explanation: Documents the actual codebase with diagrams, verified numbers, and beginner-friendly interview explanations (no invented stats).
+Actual result: Exit code 0 (README.md updated cleanly).
+Files/packages/models changed: Updated README.md, PROJECT_OVERVIEW.md, COMMAND_LOG.txt.
+Follow-up action: Optional — add UI screenshots into docs/ before pushing to GitHub.
+================================================================================

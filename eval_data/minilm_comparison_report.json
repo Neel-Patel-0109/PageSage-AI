@@ -1,0 +1,70 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dim": 384,
+  "max_length": 256,
+  "model_load_ms": 51080,
+  "index_16_ms": 65050.1,
+  "ms_per_chunk": 71.7,
+  "projected_314_chunks_s": 22.5,
+  "rss_mb": {
+    "before": 32.8,
+    "after_index": 553.7,
+    "peak": 564.1
+  },
+  "summary": {
+    "dense": {
+      "P@3": 0.385,
+      "R@3": 0.962,
+      "MRR": 1.0,
+      "nDCG@3": 0.981,
+      "Hit@3": 1.0,
+      "avg_ms": 201.41
+    },
+    "bm25": {
+      "P@3": 0.385,
+      "R@3": 0.962,
+      "MRR": 1.0,
+      "nDCG@3": 0.971,
+      "Hit@3": 1.0,
+      "avg_ms": 1.07
+    },
+    "hybrid": {
+      "P@3": 0.385,
+      "R@3": 0.962,
+      "MRR": 1.0,
+      "nDCG@3": 0.971,
+      "Hit@3": 1.0,
+      "avg_ms": 202.82
+    }
+  },
+  "imperfect_queries": [
+    [
+      "RQ012",
+      "identifiers_codes",
+      0.983,
+      1.0,
+      "What does legacy memo MEM-2023-07 say about IT leave?"
+    ],
+    [
+      "RQ015",
+      "conceptual",
+      1.0,
+      0.71,
+      "How can you stop a machine learning model from memorizing noise instead of generalizing?"
+    ],
+    [
+      "RQ020",
+      "multi_pdf",
+      0.917,
+      0.917,
+      "How do Python and SQLite work together while keeping queries secure?"
+    ],
+    [
+      "RQ021",
+      "multi_pdf",
+      0.613,
+      0.613,
+      "Compare Python error handling codes and the annual learning stipend mentioning Python."
+    ]
+  ]
+}
