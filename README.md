@@ -28,6 +28,81 @@
 
 ---
 
+## 🚀 Setup & Run (Windows PowerShell)
+
+### 1. Python Environment & Dependencies
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+# Install CPU-only PyTorch FIRST (avoids ~2+ GB CUDA wheel):
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### 2. Configure `.env`
+```powershell
+Copy-Item .env.example .env
+```
+Key defaults:
+```env
+CHROMA_COLLECTION=pagesage_documents
+EMBEDDING_MODEL=Qwen/Qwen3-Embedding-0.6B
+EMBEDDING_DIM=1024
+EMBEDDING_MAX_LENGTH=512
+CHUNK_TARGET_TOKENS=350
+CHUNK_OVERLAP_TOKENS=50
+CHUNK_MAX_TOKENS=450
+ENABLE_PYMUPDF4LLM_EVAL=false
+RERANKER_ENABLED=false
+RETRIEVAL_TOP_K=5
+GENERATION_MODEL=qwen3:1.7b
+GENERATION_THINK=false
+CONTEXT_WINDOW=2048
+
+# Optional fast online provider (leave blank to stay 100% offline):
+GROQ_API_KEY=
+GROQ_MODEL=qwen/qwen3.8-27b
+```
+
+### 3. Local OCR & Ollama (Offline AI)
+- **Tesseract OCR:** Install for Windows (UB Mannheim installer); auto-detected from `C:\Program Files\Tesseract-OCR\tesseract.exe`.
+- **Ollama:** Install from [ollama.com/download/windows](https://ollama.com/download/windows), then pull the model once:
+  ```powershell
+  ollama pull qwen3:1.7b
+  ```
+
+### 4. Build Frontend & Start Server
+```powershell
+# Build React + Vite production bundle (use npm.cmd in PowerShell):
+npm.cmd --prefix frontend install
+npm.cmd --prefix frontend run build
+
+# Start PageSage AI (single worker keeps BM25 snapshot in sync):
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+- App: `http://127.0.0.1:8000`
+- Swagger API Docs: `http://127.0.0.1:8000/docs`
+- Health JSON: `http://127.0.0.1:8000/api/health`
+
+### 5. Run Tests & Evaluation Scripts
+```powershell
+# Full regression suite (85 tests):
+.\.venv\Scripts\python.exe -m pytest -q
+
+# Retrieval evaluation (28-query dataset, 5 metrics):
+.\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --k 3
+.\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --real-model --dtype float32 --k 3
+
+# Standalone reranker feasibility benchmark:
+.\.venv\Scripts\python.exe scripts/benchmark_reranker.py --dtype float32 --candidates 8 --batch-size 2
+
+# Answer evaluation harness:
+.\.venv\Scripts\python.exe scripts/eval_answers.py --list-only
+```
+
+---
+
 ## 🏗️ Complete System Architecture
 
 ```mermaid
@@ -158,16 +233,18 @@ Source: [eval_data/minilm_comparison_report.json](eval_data/minilm_comparison_re
 | **`Qwen3-Embedding-0.6B`** | `1024` | `2,822 MB` | `~1,144 ms` | `410.9 ms` | **0.410** | **1.000** | **1.000** | **0.985** | **1.000** |
 | `all-MiniLM-L6-v2` | `384` | **`564 MB`** | **`71.7 ms`** | **`202.8 ms`** | 0.385 | 0.962 | **1.000** | 0.971 | **1.000** |
 
-### 3. Live End-to-End Answer Quality — Local vs. Cloud (`647` → `169` Clean Chunks!)
+### 3. Live End-to-End Answer Quality (Final Verified Results)
 
-| Real Uploaded-PDF Test | Before Fixes (`MiniLM` + dup tables + poisoned headings) | After Loop Engineering (`Qwen3-0.6B` + contextual chunks) |
-|---|---|---|
-| ***"give me about example 6 in part 2"*** | Failed (`BM25 #86` / `Dense #504`) | **PASS** — Groq **`1.33 s` gen**, `[S3] p.4`; **Local also PASS** |
-| ***"how to make side bar in Streamlit?"*** | Missed `st.sidebar` | **PASS** — **`2.02 s`**, `[S1] p.1`, `[S2] p.56`, `[S3] p.1` |
-| ***Ex. 2 Faculty Name, Dept, column ratio*** | Missed Faculty Name & Dept | **PASS** — **`1.73 s`**, `"Parth Sinroza"`, Dept list, `1:2` `[S2] p.2` |
-| ***"how many mcqs in unit 1?"* (Rule `#11`)** | Falsely claimed `"5"` | **PASS** — **`1.71 s`**, honestly stated Q1–Q15 shown & cut off |
-| ***Tesla Q4 2025 & 2022 World Cup*** | Pass | **PASS** — **`1.48 s`**, honest abstention, zero hallucination |
-| **Total Indexed Chunks (`2` PDFs, `71` pages)** | `647` (`350` dup tables!) | **`169`** (`21` Unit-10 + `148` PB_Python; **SQL == Chroma == BM25**) |
+Tested live on two uploaded PDFs (`71` pages → **`169`** clean contextual chunks, `SQLite == ChromaDB == BM25`):
+
+| Test Query | Model | Latency | Verified Result |
+|---|---|---:|---|
+| ***"give me about example 6 in part 2"*** | Groq `qwen/qwen3.8-27b` | `1.33 s` gen | **PASS** — Full `06_date_time_file.py` breakdown (`st.date_input`, `st.time_input`, `st.file_uploader`, `st.success`) **`[S3] p.4`** |
+| ***"give me about example 6 in part 2"*** | Local `qwen3:1.7b` | `45.6 s` total | **PASS** — Correctly retrieved & explained Example 6 widgets |
+| ***"how to make side bar in Streamlit?"*** | Groq `qwen/qwen3.8-27b` | `2.02 s` total | **PASS** — `st.sidebar.header()` / `st.sidebar.<widget>()` **`[S1] p.1`, `[S2] p.56`, `[S3] p.1`** |
+| ***Ex. 2 Faculty Name, Dept options & column ratio*** | Groq `qwen/qwen3.8-27b` | `1.73 s` total | **PASS** — `"Parth Sinroza"`, `["Computer Engineering", "IT", "AI/ML", "CSE"]`, `1:2` **`[S2] p.2`** |
+| ***"how many mcqs in unit 1?"* (Rule `#11`)** | Groq `qwen/qwen3.8-27b` | `1.71 s` total | **PASS** — Honestly reported Q1–Q15 shown & cut off (no invented total) **`[S2] p.1`** |
+| ***Tesla Q4 2025 & 2022 World Cup (out of syllabus)*** | Groq `qwen/qwen3.8-27b` | `1.48 s` total | **PASS** — Honest abstention, zero hallucination |
 
 ---
 
@@ -279,81 +356,6 @@ PageSage AI/
 - **Prompt-injection defense:** untrusted PDF text wrapped inside `<evidence>...</evidence>` with system + post-evidence sandwich reminders; `qwen3:1.7b` blocked **100%** of live injection tests.
 - **Zero-XSS frontend:** `SafeMarkdown` renders headings, bold, lists, and code blocks strictly as React JSX elements — **never `dangerouslySetInnerHTML`**.
 - **Secret hygiene:** `GROQ_API_KEY` lives exclusively in git-ignored `.env`, is never returned by any endpoint, never logged, and never echoed in `401` errors.
-
----
-
-## 🚀 Setup & Run (Windows PowerShell)
-
-### 1. Python Environment & Dependencies
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# Install CPU-only PyTorch FIRST (avoids ~2+ GB CUDA wheel):
-.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-### 2. Configure `.env`
-```powershell
-Copy-Item .env.example .env
-```
-Key defaults:
-```env
-CHROMA_COLLECTION=pagesage_documents
-EMBEDDING_MODEL=Qwen/Qwen3-Embedding-0.6B
-EMBEDDING_DIM=1024
-EMBEDDING_MAX_LENGTH=512
-CHUNK_TARGET_TOKENS=350
-CHUNK_OVERLAP_TOKENS=50
-CHUNK_MAX_TOKENS=450
-ENABLE_PYMUPDF4LLM_EVAL=false
-RERANKER_ENABLED=false
-RETRIEVAL_TOP_K=5
-GENERATION_MODEL=qwen3:1.7b
-GENERATION_THINK=false
-CONTEXT_WINDOW=2048
-
-# Optional fast online provider (leave blank to stay 100% offline):
-GROQ_API_KEY=
-GROQ_MODEL=qwen/qwen3.8-27b
-```
-
-### 3. Local OCR & Ollama (Offline AI)
-- **Tesseract OCR:** Install for Windows (UB Mannheim installer); auto-detected from `C:\Program Files\Tesseract-OCR\tesseract.exe`.
-- **Ollama:** Install from [ollama.com/download/windows](https://ollama.com/download/windows), then pull the model once:
-  ```powershell
-  ollama pull qwen3:1.7b
-  ```
-
-### 4. Build Frontend & Start Server
-```powershell
-# Build React + Vite production bundle (use npm.cmd in PowerShell):
-npm.cmd --prefix frontend install
-npm.cmd --prefix frontend run build
-
-# Start PageSage AI (single worker keeps BM25 snapshot in sync):
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
-```
-- App: `http://127.0.0.1:8000`
-- Swagger API Docs: `http://127.0.0.1:8000/docs`
-- Health JSON: `http://127.0.0.1:8000/api/health`
-
-### 5. Run Tests & Evaluation Scripts
-```powershell
-# Full regression suite (85 tests):
-.\.venv\Scripts\python.exe -m pytest -q
-
-# Retrieval evaluation (28-query dataset, 5 metrics):
-.\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --k 3
-.\.venv\Scripts\python.exe scripts/eval_retrieval.py --dataset eval_data/retrieval_eval_dataset.json --real-model --dtype float32 --k 3
-
-# Standalone reranker feasibility benchmark:
-.\.venv\Scripts\python.exe scripts/benchmark_reranker.py --dtype float32 --candidates 8 --batch-size 2
-
-# Answer evaluation harness:
-.\.venv\Scripts\python.exe scripts/eval_answers.py --list-only
-```
 
 ---
 
